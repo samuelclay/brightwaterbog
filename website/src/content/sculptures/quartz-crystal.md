@@ -1,6 +1,7 @@
 ---
 title: Quartz Crystal
 artist: Julian Janowitz
+year: "c. 2001"
 section: indoor
 glass: violet
 scannedFolders:

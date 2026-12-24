@@ -1,6 +1,7 @@
 ---
 title: Lower Bedroom
 artist: Julian Janowitz
+year: "c. 1985"
 section: indoor
 glass: amber
 scannedFolders:

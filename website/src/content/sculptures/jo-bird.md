@@ -1,6 +1,7 @@
 ---
 title: Jo Bird
 artist: Julian Janowitz
+year: "1995"
 pathOrder: 9
 section: outdoor
 glass: gold
@@ -10,6 +11,7 @@ gps:
 scannedFolders:
   - sculpture_04_jo_bird
 modernFolders: []
-summary: Scanned photos of Jo Bird. No location yet; place on the path or indoors.
+summary: An illuminated wing suspended from a mast beside the pond.
 ---
 
+Named for Jo Ellen, this illuminated wing hung from a 25-foot mast beside Ames Pond. A workshop photograph shows the light sockets strung along its bare ribs.

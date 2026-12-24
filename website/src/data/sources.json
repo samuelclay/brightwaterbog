@@ -1,0 +1,328 @@
+{
+  "chapters": [
+    [
+      0,
+      "Opening titles"
+    ],
+    [
+      153,
+      "Mondrian Gong · 1989"
+    ],
+    [
+      311,
+      "Blood from a Stone · 2005"
+    ],
+    [
+      320,
+      "The S-curve"
+    ],
+    [
+      402,
+      "Stool · 2006"
+    ],
+    [
+      543,
+      "Woman Washing Her Hair · 1966"
+    ],
+    [
+      639,
+      "Head · 1994"
+    ],
+    [
+      720,
+      "Landscape Torso · 1997"
+    ],
+    [
+      789,
+      "Couch · 1985"
+    ],
+    [
+      901,
+      "Saguaro Cactus · 2000"
+    ],
+    [
+      923,
+      "Sapien Crego or Thinking Shrimp"
+    ],
+    [
+      944,
+      "Ceratium Hirondinella / Dinosaur"
+    ],
+    [
+      979,
+      "Cleft Pallet · 1996"
+    ],
+    [
+      993,
+      "Hoopla as Art, Art as Hoopla"
+    ],
+    [
+      1062,
+      "Model of Beauty · 1996"
+    ],
+    [
+      1083,
+      "The Six Whole Truths and the Seventh Shattered Truth"
+    ],
+    [
+      1137,
+      "Big, Black, Ugly, Dirty Welsh Castle · 1995"
+    ],
+    [
+      1150,
+      "Male Reproductive Discomfort · 2002"
+    ],
+    [
+      1196,
+      "The Magical Doorway in the Woods · 1999"
+    ],
+    [
+      1426,
+      "The Seal and the Eel · 2006"
+    ],
+    [
+      1488,
+      "Man / Tetris · 1989"
+    ],
+    [
+      1533,
+      "Woman / Stargate · 2002"
+    ],
+    [
+      1677,
+      "Leave It from Beavers · 2005"
+    ],
+    [
+      1692,
+      "Monument to the Ames Family"
+    ],
+    [
+      1745,
+      "Dancers"
+    ],
+    [
+      1800,
+      "Jo Bird · 1995"
+    ],
+    [
+      1813,
+      "Stairway to the Ledges · 1994"
+    ],
+    [
+      1978,
+      "The lights at twilight"
+    ],
+    [
+      2044,
+      "Aspire to Grace at dusk"
+    ],
+    [
+      2075,
+      "Closing credits"
+    ]
+  ],
+  "columns": [
+    {
+      "label": "Films",
+      "items": [
+        {
+          "title": "Profile Julian Janowitz",
+          "source": "Tom Morton · 2007",
+          "href": "https://www.youtube.com/watch?v=ymttLRF78U8",
+          "note": "The house, the sculpture garden and the lights at dusk. The film’s title cards give many of the works their dates.",
+          "copy": "films/ymttLRF78U8.mp4"
+        },
+        {
+          "title": "The Origin of Bright Water Bog Nature Retreat",
+          "source": "Kestrel Land Trust · 2024",
+          "href": "https://www.youtube.com/watch?v=3X4v0vYhge0",
+          "note": "Julian on making places to pause, the intimacy of his sculptures and his decision to share the land.",
+          "copy": "films/3X4v0vYhge0.mp4"
+        },
+        {
+          "title": "Scream",
+          "source": "Strand Book Store · 2016",
+          "href": "https://www.youtube.com/watch?v=ew-rWldGhXc",
+          "note": "Tama Janowitz discusses her memoir with Kat Kinsman.",
+          "copy": "films/ew-rWldGhXc.mp4"
+        },
+        {
+          "title": "Ames Pond Accessible Pond",
+          "source": "Terramor · 2023",
+          "href": "https://www.youtube.com/watch?v=p-_V_P4b9qQ",
+          "note": "Construction of the accessible path and overlook.",
+          "copy": "films/p-_V_P4b9qQ.mp4"
+        },
+        {
+          "title": "The Beauty of Bogs at Bright Water Bog",
+          "source": "Kestrel Land Trust · 2025",
+          "href": "https://www.youtube.com/watch?v=V2AcMZwvzhM",
+          "note": "Leonora Brown introduces the bog and its plants.",
+          "copy": "films/V2AcMZwvzhM.mp4"
+        },
+        {
+          "title": "Random Road Trip Adventure 030",
+          "source": "BASSTHOV3N · 2025",
+          "href": "https://www.youtube.com/watch?v=_IMicBkijDY",
+          "note": "Views of the sculptures, paths and bridges.",
+          "copy": "films/_IMicBkijDY.mp4"
+        }
+      ]
+    },
+    {
+      "label": "Articles & records",
+      "items": [
+        {
+          "title": "Farm & Garden Tours",
+          "source": "Shutesbury · Spring 2011",
+          "href": "https://shutesbury.org/sites/default/files/offices_committees/newsletter/2011_spring.pdf#page=5",
+          "note": "The sculpture garden appears on page 5.",
+          "copy": "articles/newsletter.pdf#page=5"
+        },
+        {
+          "title": "Julian’s Gift",
+          "source": "Hunter Styles · Jan 3, 2017",
+          "href": "https://valleyadvocate.com/2017/01/03/the-gift-of-julian-janowitz/",
+          "note": "Styles describes the Dancers’ trip to the pond by tractor.",
+          "copy": "articles/advocate.pdf"
+        },
+        {
+          "title": "The gift of Julian Janowitz",
+          "source": "Daily Hampshire Gazette · Feb 15, 2017",
+          "href": "https://gazettenet.com/2017/02/15/the-gift-of-julian-janowitz-7296781/",
+          "copy": "articles/gazette.pdf"
+        },
+        {
+          "title": "The gift of Julian Janowitz",
+          "source": "Greenfield Recorder · Feb 25, 2017",
+          "href": "https://recorder.com/2017/02/25/the-gift-of-julian-janowitz-8280164/",
+          "note": "Another edition of Styles’s profile.",
+          "copy": "articles/recorder.pdf"
+        },
+        {
+          "title": "The curious world of Julian Janowitz",
+          "source": "Ethan Gilsdorf · Boston Globe · 2017",
+          "href": "https://www.bostonglobe.com/lifestyle/2017/09/21/the-curious-world-julian-janowitz/8bmMNcrz21cWeirwe124eO/story.html",
+          "note": "Katherine Taylor photographed Julian in the house and the figures beside the pond.",
+          "copy": "articles/globe.pdf"
+        },
+        {
+          "title": "Julian Janowitz, 1929–2019",
+          "source": "Daily Hampshire Gazette · 2019",
+          "href": "https://www.legacy.com/us/obituaries/gazettenet/name/julian-janowitz-obituary?id=8419636"
+        },
+        {
+          "title": "Walktober 2020 – Julian’s Bower",
+          "source": "Eliza Waters · 2020",
+          "href": "https://elizawaters.com/2020/10/13/walktober-2020-julians-bower/",
+          "note": "Photographs of the poems and a distant view of the white ring.",
+          "copy": "articles/waters.pdf"
+        },
+        {
+          "title": "Julian Janowitz Leaves the Gift of Art & Nature",
+          "source": "Kestrel Land Trust · 2021",
+          "href": "https://www.kestreltrust.org/news/julian-janowitz-gift-art-nature/",
+          "copy": "articles/gift.pdf"
+        },
+        {
+          "title": "The Dancers in the annual report",
+          "source": "Kestrel Land Trust · 2021",
+          "href": "https://www.kestreltrust.org/wp-content/uploads/2022/05/2021-Annual-Impact-Report.pdf#page=2",
+          "copy": "articles/impact.pdf#page=2"
+        },
+        {
+          "title": "Wood Sculpture Bares Base",
+          "source": "LiveAuctioneers · Lot record",
+          "href": "https://www.liveauctioneers.com/price-result/julian-janowitz-b1929-wood-sculpture-bares-base/"
+        },
+        {
+          "title": "Wood Sculpture",
+          "source": "LiveAuctioneers · Lot record",
+          "href": "https://www.liveauctioneers.com/price-result/julian-janowitz-b1929-wood-sculpture/"
+        }
+      ]
+    },
+    {
+      "label": "Maps & trails",
+      "items": [
+        {
+          "title": "Bright Water Bog trail map",
+          "source": "Kestrel Land Trust · 2024",
+          "href": "https://www.kestreltrust.org/wp-content/uploads/2024/11/BWB-NATURE-RETREAT-TRAIL-MAP_11_2024_FINAL.pdf",
+          "copy": "maps/trail.pdf"
+        },
+        {
+          "title": "Interactive trail guide",
+          "source": "Kestrel Land Trust · StoryMaps",
+          "href": "https://storymaps.arcgis.com/stories/3bbdf40f056141019d0408a4cab2e563"
+        },
+        {
+          "title": "Ames Pond trail restoration",
+          "source": "Shutesbury · 2022",
+          "href": "https://shutesbury.org/sites/default/files/offices_committees/conservation/Ames%20Pond%20NOI%20JULY052022.pdf#page=41",
+          "note": "The aerial plan on page 41 shows the proposed path and viewing platform.",
+          "copy": "maps/plans.pdf#page=41"
+        },
+        {
+          "title": "Sculpture at Julian’s Bower",
+          "source": "Shutesbury · Open Space Plan 2022–29",
+          "href": "https://shutesbury.org/sites/default/files/offices_committees/open_space_cmte/OpenSpace%26RecreationPlan_2022-2029_FINAL_reduced.pdf#page=144",
+          "copy": "maps/open-space-plan.pdf#page=144",
+          "note": "Susan Loring-Wells photographed the ring beside the pond."
+        },
+        {
+          "title": "Open Space Committee",
+          "source": "Town of Shutesbury",
+          "href": "https://shutesbury.org/open_space",
+          "copy": "articles/open-space.pdf"
+        },
+        {
+          "title": "Welcome to Bright Water Bog",
+          "source": "Kestrel Land Trust",
+          "href": "https://www.kestreltrust.org/news/welcome-to-bright-water-bog/",
+          "copy": "articles/welcome.pdf"
+        },
+        {
+          "title": "Bright Water Bog Nature Retreat",
+          "source": "Kestrel Land Trust",
+          "href": "https://www.kestreltrust.org/places/bright-water-bog-nature-retreat/",
+          "copy": "articles/retreat.pdf"
+        },
+        {
+          "title": "Opening a private trail network to the public",
+          "source": "Massachusetts Land Trust Coalition · 2025",
+          "href": "https://massland.org/events/field-trip-bright-water-bog-transitioning-private-trail-network-public-gem",
+          "copy": "articles/massland.pdf"
+        },
+        {
+          "title": "Bright Water Bog Adaptive Hike",
+          "source": "Appalachian Mountain Club",
+          "href": "https://www.amc-wma.org/exchange-more.cgi?id=557",
+          "copy": "articles/amc.pdf"
+        },
+        {
+          "title": "Aurora at Bright Water Bog",
+          "source": "Your Valley · Winter 2026–27",
+          "href": "https://www.kestreltrust.org/wp-content/uploads/2026/12/Your-Valley-WINTER-2026_27_WEB.pdf",
+          "copy": "articles/winter.pdf"
+        },
+        {
+          "title": "Bright Water Bog Nature Retreat",
+          "source": "Roamful",
+          "href": "https://roamful.io/us/massachusetts/preserves/shutesbury/bright-water-bog-nature-retreat",
+          "copy": "articles/roamful.pdf"
+        },
+        {
+          "title": "Bright Water Bog Loop",
+          "source": "AllTrails",
+          "href": "https://www.alltrails.com/trail/us/massachusetts/bright-water-bog-loop"
+        },
+        {
+          "title": "Trails in Shutesbury",
+          "source": "MassTrails",
+          "href": "https://masstrails.com/shutesbury.html"
+        }
+      ]
+    }
+  ]
+}

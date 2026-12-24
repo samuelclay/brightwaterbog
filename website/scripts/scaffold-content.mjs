@@ -24,7 +24,7 @@ const STOPS = [
     fm: {
       title: "Stargate",
       artist: "Julian Janowitz",
-      year: "c. 1995",
+      year: "2002",
       pathOrder: 1,
       section: "outdoor",
       glass: "cobalt",
@@ -42,7 +42,7 @@ const STOPS = [
     fm: {
       title: "Tetris",
       artist: "Julian Janowitz",
-      year: "c. 1996",
+      year: "1989",
       pathOrder: 2,
       section: "outdoor",
       glass: "violet",
@@ -60,18 +60,16 @@ const STOPS = [
     fm: {
       title: "Hoopla Pyramid",
       artist: "Samuel Clay & Brittany Janis",
-      year: "[year]",
+      year: "2024",
       pathOrder: 3,
       section: "outdoor",
       glass: "gold",
       gps: { lat: 42.498188, lon: -72.419753 },
       scannedFolders: [],
       modernFolders: ["sculpture_04_hoopla_pyramid"],
-      summary: "The one piece not by Julian — built by Samuel Clay and Brittany Janis.",
+      summary: "A glass pyramid with a different pattern on each face.",
     },
-    body: `The only sculpture on the trail not made by Julian. Samuel Clay and Brittany Janis built the Hoopla Pyramid [year / occasion].
-
-[Add the story: the idea, the build, how it fits into Julian's trail.]`,
+    body: `In June 2024 two faces of the pyramid lay side by side on the workbench, one pieced in triangles, the other in chevrons. By the end of July the two patterns met along a single edge in the clearing.`,
   },
   {
     slug: "welcome-sconce",
@@ -111,7 +109,7 @@ const STOPS = [
   {
     slug: "wood-seal-and-eel",
     fm: {
-      title: "Wood Seal & Eel",
+      title: "The Seal and the Eel",
       artist: "Julian Janowitz",
       year: "[year]",
       pathOrder: 6,
@@ -394,6 +392,7 @@ const STOPS = [
     fm: {
       title: "Quartz Crystal",
       artist: "Julian Janowitz",
+      year: "c. 2001",
       section: "indoor",
       glass: "violet",
       scannedFolders: ["quartz_crystal"],

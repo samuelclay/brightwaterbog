@@ -1,0 +1,94 @@
+/* Loaded only in the local description preview. */
+.preview-controls {
+  position:fixed; z-index:45; top:.75rem; left:clamp(1rem,3vw,3rem);
+  display:flex; align-items:center; padding:0 .2rem;
+  background:var(--surface); color:var(--ink);
+  border:1px solid var(--came-strong); border-radius:var(--radius);
+  box-shadow:0 .3rem 1rem rgb(0 0 0 / .12);
+  font:500 .8rem/1.3 var(--font-mono);
+}
+.preview-controls select { font:inherit; color:inherit; background:var(--surface); border:0; cursor:pointer; min-width:0; }
+.preview-controls > select { flex:1; min-height:42px; }
+.preview-controls button, .preview-controls > a {
+  display:grid; place-items:center; color:inherit; min-width:38px; height:42px; text-decoration:none;
+  font:400 1.65rem/1 var(--font-body);
+}
+.preview-controls [data-compare] {
+  border-left:1px solid var(--came-strong); padding:0 .7rem; font:inherit;
+  color:color-mix(in oklab,var(--amber) 65%,var(--ink));
+}
+.preview-controls button:hover, .preview-controls > a:hover { background:var(--surface-2); }
+.preview-controls dialog {
+  width:min(1060px,96vw); margin:auto; max-height:90svh; overscroll-behavior:contain;
+  background:var(--bg); border:1px solid var(--came-strong); color:var(--ink);
+  border-radius:var(--radius); padding:0; font:400 1rem/1.4 var(--font-body);
+}
+.preview-controls dialog::backdrop { background:#050b09b0; backdrop-filter:blur(6px); }
+html:has(.preview-controls dialog[open]) { overflow:hidden; }
+.preview-controls header {
+  position:sticky; top:0; display:flex; align-items:center; justify-content:space-between;
+  background:var(--surface); border-bottom:1px solid var(--came-strong);
+  padding:.9rem 1.25rem;
+}
+.preview-controls header div { min-width:0; }
+.preview-controls label, .preview-list span {
+  display:block; font:500 .72rem/1.45 var(--font-mono); text-transform:uppercase;
+  letter-spacing:.055em; color:var(--ink-dim); margin-bottom:.3rem;
+}
+.preview-controls header select { font:430 clamp(1.15rem,3vw,1.8rem)/1.2 var(--font-display); max-width:100%; }
+.preview-list { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--came); }
+.preview-controls .preview-list button {
+  display:flex; flex-direction:column; align-items:flex-start; text-align:left; height:auto; padding:1.15rem 1.4rem;
+  background:var(--bg); font:inherit; text-wrap:pretty;
+}
+.preview-list button:is(:hover,:focus-visible) { background:var(--surface-2); }
+.preview-list button[aria-pressed=true] {
+  background:color-mix(in oklab,var(--stop-glass) 12%,var(--bg));
+  box-shadow:inset 3px 0 var(--stop-glass);
+}
+.preview-list span { white-space:pre; color:color-mix(in oklab,var(--stop-glass) 56%,var(--ink)); }
+html[data-descriptions] .stop { scroll-margin-top:max(5.25rem,8vh); }
+:where(html:not([data-descriptions="3"])) .stop__prose .trail-copy { max-width:none; border-left:0; padding-left:0; }
+.trail-copy a { color:var(--ink); text-underline-offset:.18em; text-decoration-color:var(--stop-glass); }
+
+/* Compare an unobtrusive label with a split heading, a close-looking cue,
+   a question, a workshop note and more compact one-line treatments. */
+[data-descriptions="2"] .trail-copy { color:var(--ink); }
+@media(min-width:850px) {
+  html[data-descriptions="2"] .stop .stop__head {
+    display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+    column-gap:clamp(1.25rem,3vw,3rem); max-width:1040px;
+  }
+  html[data-descriptions="2"][data-map-view=rail] .stop .stop__head { max-width:min(1040px,100% - var(--rail) - 2rem); }
+  [data-descriptions="2"] .stop__title { align-self:end; font-size:clamp(2rem,3.2vw,3rem); }
+  html[data-descriptions="2"] .stop__prose { grid-column:2; grid-row:1/3; align-self:center; margin:0; }
+}
+[data-descriptions="4"] .trail-copy em { font-size:1.22em; display:block; margin-bottom:.25rem; }
+[data-descriptions="5"] .trail-copy { border-top:1px solid var(--came-strong); padding-top:.75rem; }
+[data-descriptions="5"] .trail-copy::before {
+  content:"In the workshop"; color:var(--ink); margin-right:.75rem;
+  font:500 .7rem/1.4 var(--font-mono); letter-spacing:.055em; text-transform:uppercase;
+}
+[data-descriptions="6"] .trail-copy { font:italic 1.34rem/1.34 var(--font-body); max-width:47ch; }
+[data-descriptions="7"] .trail-copy a { text-decoration-thickness:2px; }
+[data-descriptions="8"] .trail-copy { font-size:1.065rem; }
+[data-descriptions="8"] .trail-copy a { margin-left:.25em; font:500 .74rem/1.4 var(--font-mono); white-space:nowrap; }
+[data-descriptions="9"] .stop__head { display:flex; flex-direction:column; }
+[data-descriptions="9"] .stop__meta { order:1; }
+[data-descriptions="9"] .trail-copy { font:italic 1.28rem/1.2 var(--font-body); color:var(--ink); }
+[data-descriptions="10"] .trail-copy { font:380 clamp(1.1rem,1.5vw,1.32rem)/1.45 var(--font-display); }
+[data-descriptions="10"] .trail-copy::first-letter { font-size:1.8em; line-height:1; color:color-mix(in oklab,var(--stop-glass) 65%,var(--ink)); }
+@media(max-width:960px) {
+  .preview-controls { top:4.1rem; left:clamp(1rem,3vw,3rem); }
+  html[data-descriptions] .stop { scroll-margin-top:7.85rem; }
+}
+@media(max-width:680px) {
+  .preview-list { grid-template-columns:1fr; }
+  .preview-controls { top:3.86rem; }
+  .preview-controls .preview-list button { padding:1rem; }
+}
+@media(max-width:560px) {
+  .preview-controls { left:10px; right:10px; font-size:clamp(.675rem,3vw,.8rem); }
+  .preview-controls [data-compare] { padding:0 .5rem; }
+  .preview-controls > button, .preview-controls > a { min-width:33px; }
+}

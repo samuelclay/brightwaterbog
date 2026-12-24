@@ -1,0 +1,67 @@
+---
+import photos from "../data/photos.json";
+import { imageUrl } from "../lib/imageUrl";
+import type { Finding } from "../data/research";
+
+interface Props {
+  images: Finding["images"];
+  layout?: "pair" | "comparison";
+}
+const { images, layout } = Astro.props;
+// The sketchbook margins were cut off in the original strip crops. The
+// upright pages live in public/research. Other images use the site's ladder.
+const catalog = Object.values(photos).flat();
+const items = images.flatMap(([file, caption]) => {
+  if (file.startsWith("/research/")) return [{ caption, thumb: file, mobile: file, full: file, zoom: file }];
+  const photo = catalog.find(p => p.key.endsWith("/" + file));
+  // A fresh checkout may not have the ignored modern originals yet.
+  if (!photo) return [];
+  const url = (w: number) => imageUrl(photo.key, { w });
+  return [{ caption, thumb: url(layout === "pair" ? 1040 : 500), mobile: url(1200), full: url(1800), zoom: url(4000) }];
+});
+---
+
+{items.length > 0 && (
+  <div data-strip-track class:list={["proofs", layout]}>
+    {items.map(({caption, thumb, mobile, full, zoom}) => (
+      <a
+        href={full}
+        data-lightbox
+        data-full-mobile={mobile}
+        data-full={full}
+        data-full-zoom={zoom}
+        data-era={caption}
+        aria-label={`Enlarge ${caption}`}
+      >
+        <img loading="lazy" decoding="async" src={thumb} alt={caption} />
+        <span>{caption}</span>
+      </a>
+    ))}
+  </div>
+)}
+
+<style>
+  .proofs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 1rem .85rem; margin-top: 1.25rem; }
+  .proofs a { text-decoration: none; cursor: zoom-in; display: block; min-width: 0; }
+  .proofs img {
+    width: 100%; aspect-ratio: 5/4; object-fit: cover;
+    background: var(--surface); border-radius: var(--radius);
+  }
+  .proofs img[src^="/research/"] { object-fit: contain; }
+  .proofs span { display: block; padding-top: .45rem; font: .72rem/1.4 var(--font-mono); color: var(--ink-dim); }
+  .proofs a:hover img { outline: 1px solid var(--accent); outline-offset: 2px; }
+  .proofs a:hover span { color: var(--accent); }
+  .pair { grid-template-columns: 1fr 1fr; margin: 0; }
+  .pair img { aspect-ratio: 3/4; }
+  .comparison { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .comparison:has(a:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .comparison img { aspect-ratio: 4/3; }
+  .comparison:has(a:nth-child(3):last-child) img { aspect-ratio: 3/4; }
+  @media (max-width: 580px) {
+    .pair { gap: 7px; }
+    .pair span { font-size: .65rem; }
+    .proofs:not(.pair, .comparison) { grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); }
+    .comparison { grid-template-columns: repeat(2, 1fr); }
+    .comparison:has(a:nth-child(3):last-child) { gap: .5rem; }
+  }
+</style>

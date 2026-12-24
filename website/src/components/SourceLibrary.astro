@@ -1,0 +1,100 @@
+---
+import { chapters, columns } from "../data/sources.json";
+import { archiveUrl } from "../lib/archive";
+import { kestrel, morton } from "../data/research";
+
+const film = columns[0].items[0];
+const localFilm = film.copy && archiveUrl(film.copy);
+const cues = chapters.map(([seconds, name]) => ({
+  name,
+  time: Math.floor(Number(seconds) / 60) + ":" + String(Number(seconds) % 60).padStart(2, "0"),
+  href: morton(Number(seconds), String(name)).href,
+  local: localFilm && localFilm + "#t=" + seconds,
+}));
+const extras = new Map<string, { href: string; label: string; copy?: string }[]>([
+  ["films/3X4v0vYhge0.mp4", [
+    kestrel(30, "March 2018 interview"), kestrel(80, "A place to sit"), kestrel(121, "Intimacy"),
+    kestrel(138, "An external diary"), kestrel(178, "Sharing the land"),
+  ]],
+  ["articles/advocate.pdf", [{
+    href: "https://shutesbury.org/sites/default/files/Julian_ValleyAdvocate.pdf#page=5",
+    label: "Newspaper PDF · p. 5", copy: "articles/advocate-original.pdf#page=5"
+  }]],
+  ["articles/gazette.pdf", [{
+    href: "https://shutesbury.org/sites/default/files/The%20gift%20of%20Julian%20Janowitz.pdf",
+    label: "Newspaper PDF", copy: "articles/gazette-original.pdf"
+  }]],
+]);
+---
+<section id="research-sources" aria-labelledby="sources-title">
+  <h3 id="sources-title">Films &amp; articles</h3>
+  <div class="index" id="research-chapters">
+    <header>
+      <div>
+        <p class="caption">Tom Morton · State of Art · 2007</p>
+        <h4><a href={film.href}>{film.title} ↗</a></h4>
+      </div>
+      <p class="caption">Chapter index · 34 min 40 sec</p>
+    </header>
+    <ol>
+      {cues.map(({name,time,href,local}) => (
+        <li>
+          <a href={href}><span>{time}</span>{name}</a>
+          {local && <a class="offline" href={local} title="Play local copy" aria-label={`Play ${name} locally at ${time}`}>Local</a>}
+        </li>
+      ))}
+    </ol>
+  </div>
+  <div class="library">
+    {columns.map(({label,items}) => (
+      <section>
+        <h4>{label}</h4>
+        {items.map(item => {
+          const copy = item.copy && archiveUrl(item.copy);
+          const more = extras.get(item.copy ?? "");
+          return (
+            <article>
+              <p class="caption">{item.source}</p>
+              <h5><a href={item.href}>{item.title} ↗</a></h5>
+              {"note" in item && <p>{item.note}</p>}
+              <div class="links">
+                {item.href === film.href && <a href="#research-chapters">Chapters ↑</a>}
+                {copy && <a class="offline" href={copy}>{item.copy?.endsWith(".mp4") ? "Local film" : "Local PDF"}</a>}
+                {more?.map(link => {
+                  const saved = link.copy && archiveUrl(link.copy);
+                  return <><a href={link.href}>{link.label} ↗</a>{saved && <a class="offline" href={saved}>Local scan</a>}</>;
+                })}
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    ))}
+  </div>
+</section>
+<style>
+  h3 { font: 410 clamp(1.9rem,4vw,2.7rem)/1.12 var(--font-display); margin-bottom: 1.8rem; }
+  h4 { font: 430 1.65rem/1.12 var(--font-display); }
+  h5 { font: 460 1.16rem/1.25 var(--font-display); }
+  h4 a, h5 a, li a { text-decoration: none; }
+  .index { border-block: 1px solid var(--came-strong); padding: 1.4rem 0 1.9rem; scroll-margin-top: 5rem; }
+  header { display:flex; justify-content:space-between; gap:.5rem; align-items:end; flex-wrap:wrap; margin-bottom:1.2rem; }
+  .caption, li span, .offline { font: 500 .71rem/1.4 var(--font-mono); color: var(--ink-dim); }
+  .caption { margin-bottom:.4rem; }
+  header .caption { text-transform:uppercase; letter-spacing:.06em; }
+  .library, ol { --gutter:clamp(1.6rem,3vw,2.6rem); gap:var(--gutter); }
+  ol { list-style:none; margin:0; padding:0; columns:3; }
+  li { display:flex; gap:.45rem; align-items:baseline; padding:.5rem 0; break-inside:avoid; border-top:1px solid var(--came); font-size:.97rem; line-height:1.25; }
+  li a:first-child { display:grid; grid-template-columns:3.2rem 1fr; align-items:baseline; flex:1; }
+  li span, .offline { color:var(--accent); }
+  .offline { font-size:.66rem; }
+  .library { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:3rem; }
+  .library h4 { margin-bottom:1rem; }
+  article { border-top:1px solid var(--came-strong); padding:1.15rem 0; }
+  h5 + p { color:var(--ink-dim); font-size:1rem; line-height:1.4; margin-top:.5rem; }
+  .links { display:flex; flex-wrap:wrap; align-items:baseline; gap:.35rem .85rem; font-size:.9rem; line-height:1.35; }
+  .links:not(:empty) { margin-top:.6rem; }
+  @media (max-width: 950px) { ol { columns:2; } }
+  @media (max-width: 760px) { .library { grid-template-columns:1fr; } }
+  @media (max-width: 625px) { ol { columns:1; } }
+</style>

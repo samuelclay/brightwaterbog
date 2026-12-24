@@ -63,9 +63,28 @@ function setup(strip: HTMLElement) {
   track.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll, { passive: true });
 
+  // A horizontal strip can outrun native lazy loading on a phone. Only
+  // start watching after the visitor scrolls this particular gallery.
+  track.addEventListener("scroll", () => {
+    const ahead = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || !(target instanceof HTMLImageElement)) continue;
+        target.loading = "eager";
+        ahead.unobserve(target);
+      }
+    }, { root: track, rootMargin: "0px 65%" });
+    track.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach(image => {
+      if (!image.complete) ahead.observe(image);
+    });
+  }, { once: true, passive: true });
+
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   groups.forEach((g) => {
     g.seg.addEventListener("click", () => {
+      // Start the destination before a long jump through intervening groups.
+      g.el!.querySelectorAll<HTMLImageElement>(".photo-panel:first-child img").forEach(image => {
+        image.loading = "eager";
+      });
       const left = relLeft(g.el!);
       track.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
     });

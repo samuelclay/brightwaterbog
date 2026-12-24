@@ -316,11 +316,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 /* ---- a single stop ---- */
 .stop { min-width: 0; scroll-margin-top: 8vh; }
 .stop__head {
-  max-width: var(--measure);
+  max-width: min(65ch, 100%);
   opacity: 0.28;
   transform: translateY(14px);
   transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
 }
+html[data-map-view="rail"] .stop__head { max-width: min(65ch, 100% - var(--rail) - 2rem); }
 .stop.is-active .stop__head { opacity: 1; transform: none; }
 .stop__title {
   font-family: var(--font-display);
@@ -339,7 +340,16 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .stop__meta .dot,
 .piece__meta .dot { color: var(--stop-glass); padding: 0 0.5em; }
-.stop__prose { margin-top: 1.2rem; color: var(--ink-dim); }
+.stop__prose { margin-top: .9rem; color: var(--ink-dim); }
+.stop__prose p {
+  font-size: clamp(1.07rem, .94rem + .4vw, 1.24rem);
+  line-height: 1.42;
+  text-wrap: pretty;
+  max-width: 52ch;
+  border-left: 2px solid var(--stop-glass);
+  padding-left: 1rem;
+}
+.stop .strip { margin-top: 1.4rem; }
 .stop__prose p + p { margin-top: 0.9em; }
 .stop__prose em { color: var(--ink); font-style: italic; }
 
@@ -378,11 +388,46 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .strip__track::-webkit-scrollbar { height: 8px; }
 .strip__track::-webkit-scrollbar-thumb { background: var(--came-strong); border-radius: 99px; }
 
-.frame {
-  position: relative;
+.work-alias {
+  font: italic 0.68em/1.15 var(--font-body);
+  color: var(--ink-dim);
+  letter-spacing: 0;
+}
+.photo-panel {
+  display: grid;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  gap: clamp(5px, .65vw, 9px);
   flex: 0 0 auto;
   height: clamp(340px, 68vh, 620px);
-  width: clamp(300px, 46vw, 524px); /* uniform "cover" tiles, same 0.85 shape as before, scaled up */
+  width: clamp(300px, 46vw, 524px);
+}
+/* Keep one lead and its contact sheet clear of the expanded trail map.
+   The final panel can also scroll completely out from under the rail. */
+html[data-map-view="rail"] .stop .strip {
+  container-type: inline-size;
+}
+html[data-map-view="rail"] .stop .strip__track {
+  padding-right: calc(var(--rail) + 16px);
+}
+html[data-map-view="rail"] .stop .photo-panel {
+  --panel-width: min(524px, (100cqw - var(--rail) - 30px) / 2);
+  width: var(--panel-width);
+  height: min(clamp(340px, 68vh, 620px), var(--panel-width) * 1.29);
+}
+.photo-panel[data-count="2"] { grid-template-rows: repeat(2, minmax(0,1fr)); }
+.photo-panel:is([data-count="3"], [data-count="4"]) {
+  grid-template: repeat(2, minmax(0,1fr)) / repeat(2, minmax(0,1fr));
+}
+.photo-panel[data-count="3"] .frame:first-child { grid-row: span 2; }
+.photo-panel[data-count="6"] { grid-template: repeat(3, minmax(0,1fr)) / repeat(2, minmax(0,1fr)); }
+.photo-panel[data-count="9"] { grid-template: repeat(3, minmax(0,1fr)) / repeat(3, minmax(0,1fr)); }
+.photo-panel:not([data-count="1"]) .frame__era { display: none; }
+.frame {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--surface);
@@ -395,7 +440,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   height: 100%;
   width: 100%;
   object-fit: cover;
-  /* width computed inline from aspect so the flex item is sized right */
+
 }
 /* Clips sit in the strip as photos that move — no chrome, no controls. */
 .frame__video { pointer-events: none; background: var(--surface); }
@@ -677,7 +722,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 /* rows aren't trail stops, so the strip never gets a stop's is-active cue */
 .piece-row .strip { opacity: 1; margin-top: clamp(1rem, 2vw, 1.4rem); }
 /* indoor rows get shorter tiles than the trail, but the same carousel */
-.strip--compact .frame {
+.strip--compact .photo-panel {
   height: clamp(220px, 34vh, 340px);
   width: clamp(190px, 24vw, 300px);
 }
@@ -1193,7 +1238,7 @@ html[data-map-view="mobile"] .map-rail.is-open .minimap__toggle-close { display:
   .stops { padding-bottom: 40px; }
 }
 @media (max-width: 620px) {
-  .frame { height: clamp(390px, 96vw, 572px); width: clamp(312px, 81vw, 442px); } /* 1.3× the old 300–440 tile, same shape */
+  .photo-panel { height: clamp(275px, 87vw, 500px); width: clamp(208px, 66vw, 398px); }
   .strip__group + .strip__group { --spine-w: 52px; --spine-size: 1.5rem; }
   .era-gap { width: 46px; }
   .hero__inner { max-width: none; }
@@ -1282,4 +1327,22 @@ html[data-map-view="mobile"] .map-rail.is-open .minimap__toggle-close { display:
 .lightbox.is-zoomed .lightbox__era { opacity: 0; }
 @media (max-width: 620px) {
   .lightbox__nav { display: none; } /* swipe instead */
+}
+
+/* Work dates link to their documentation, including uncertain identifications. */
+.work-date {
+  color: var(--ink-dim);
+  text-decoration-color: color-mix(in oklab, var(--stop-glass) 70%, var(--ink));
+  text-underline-offset: .26em;
+}
+.work-date:hover { color: var(--ink); }
+.piece-row { scroll-margin-top: 4rem; }
+
+@media (max-width: 560px) {
+  .topbar__links { font-size: clamp(.61rem, 2.6vw, .72rem); letter-spacing: .035em; }
+  .topbar a { padding: .5rem .2rem; }
+  .topbar__links .theme-toggle { margin-left: .25rem; gap: 3px; }
+}
+@media (max-width: 385px) {
+  .topbar__links .theme-toggle svg { display: none; }
 }

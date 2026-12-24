@@ -1,6 +1,7 @@
 ---
 title: Blood from a Stone
 artist: Julian Janowitz
+year: "2005"
 section: indoor
 glass: garnet
 scannedFolders:

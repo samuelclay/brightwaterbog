@@ -26,14 +26,8 @@ function init() {
       if (pairs[i].section.getBoundingClientRect().top <= vh * LINE) idx = i;
     }
 
-    // Visit is short and sits at the very bottom, so on a tall window its top
-    // never climbs to that line — the page runs out of scroll first. Two
-    // catches, both looking only *past* the base pick so an earlier section
-    // can't steal the highlight back:
-    //   1. a later section sitting entirely on screen wins outright — the
-    //      moment you can see all of Visit, it's what you're looking at;
-    //   2. hitting the bottom of the document always selects the last section,
-    //      for the short windows where Visit is too tall to fully fit.
+    // A short section can fit entirely in the viewport below the reading
+    // line. Prefer it over the preceding section in that case.
     const headerBottom = topbar?.getBoundingClientRect().bottom ?? 0;
     for (let i = pairs.length - 1; i > idx; i--) {
       const r = pairs[i].section.getBoundingClientRect();

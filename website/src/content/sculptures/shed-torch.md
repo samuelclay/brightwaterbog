@@ -2,6 +2,7 @@
 title: Shed Torch
 kicker: Torch №4
 artist: Julian Janowitz
+year: "c. 1999"
 pathOrder: 14
 section: outdoor
 glass: amber
@@ -15,3 +16,4 @@ modernFolders:
 summary: 'The fourth torch, by the shed.'
 ---
 
+On two successive days in January 1999, the artist drew and redrew the crest of a windblown flame. One of the drawings appears again in a workshop photograph, propped behind the unfinished frame.

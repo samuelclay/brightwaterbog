@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { aliases } from "../data/research";
 import PhotoStrip from "./PhotoStrip.astro";
 
 interface PhotoEntry {
@@ -37,17 +38,17 @@ const { items } = Astro.props;
       >
         <div class="piece-row__head">
           <h3 class="piece-row__title" id={`ph-${entry.id}`}>
-            {entry.data.title}
+            {entry.data.title}{aliases[entry.id] && <em class="work-alias"> / {aliases[entry.id]}</em>}
           </h3>
           <p class="piece__meta">
             {entry.data.artist}
-            {entry.data.year && (<><span class="dot">◆</span>{entry.data.year}</>)}
+            {entry.data.year && (<><span class="dot">◆</span><a class="work-date" href={"#research-" + entry.id} aria-label={entry.data.title + ", " + entry.data.year + ". See research"}>{entry.data.year}</a></>)}
           </p>
         </div>
         {photos.length === 0 ? (
           <p class="strip__empty">No photos yet. Check back soon.</p>
         ) : (
-          <PhotoStrip photos={photos} title={entry.data.title} compact />
+          <PhotoStrip slug={entry.id} photos={photos} title={entry.data.title} compact />
         )}
       </article>
     ))

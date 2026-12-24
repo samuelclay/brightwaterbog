@@ -1,6 +1,7 @@
 ---
 title: Saguaro Cactus
 artist: Julian Janowitz
+year: "2000"
 section: indoor
 glass: teal
 scannedFolders:

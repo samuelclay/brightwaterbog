@@ -1,16 +1,15 @@
 ---
 import { imageUrl, srcset, videoUrl, STRIP_WIDTHS } from "../lib/imageUrl";
+import { photoPanels } from "../lib/photoPanels";
 import photosData from "../data/photos.json";
-// Duplicate-review overlay (temporary): every "now" item carries an ID label,
-// and the ones recommended for deletion get a red border. Empty `labels` and
-// `remove` in src/data/duplicates.json to clear it.
+// Preserve the photo review tool for local catalog work without displaying
+// internal sequence numbers on the public gallery.
 import duplicatesData from "../data/duplicates.json";
 const dupes = duplicatesData as {
   labels?: Record<string, string>;
   remove?: Record<string, boolean>;
 };
-const dupeLabels = dupes.labels ?? {};
-const dupeRemove = dupes.remove ?? {};
+const review = import.meta.env.DEV && import.meta.env.PUBLIC_REVIEW_PHOTOS === "1";
 
 // the largest photo set on the site gets the full bar width; smaller sets get
 // logarithmically narrower bars — tiny sets stay pill-sized (floored by the
@@ -42,11 +41,12 @@ interface PhotoEntry {
   video?: string;
 }
 interface Props {
+  slug: string;
   photos: PhotoEntry[];
   title: string;
   compact?: boolean;
 }
-const { photos, title, compact = false } = Astro.props;
+const { slug, photos, title, compact = false } = Astro.props;
 
 // Rendered in this order; a section with no photos is dropped, so a piece with
 // no drawings never shows a Drawings tab.
@@ -79,22 +79,26 @@ function frameData(p: PhotoEntry) {
   return {
     thumb: imageUrl(p.key, { w: 760, fit: "cover", v }),
     thumbset: srcset(p.key, STRIP_WIDTHS, "cover", 78, v),
+    mobile: imageUrl(p.key, { w: 1200, fit: "contain", v }),
     full: imageUrl(p.key, { w: 1800, fit: "contain", v }),
     fullHi: imageUrl(p.key, { w: 2600, fit: "contain", v }),
     fullZoom: imageUrl(p.key, { w: 4000, fit: "contain", v }),
     video: p.video ? videoUrl(p.video, p.videoBytes) : "",
-    label: dupeLabels[p.key] ?? "",
-    drop: Boolean(dupeRemove[p.key]),
+    label: review && dupes.labels?.[p.key],
+    drop: review && dupes.remove?.[p.key],
     w: p.width ?? 0,
     h: p.height ?? 0,
     when: whenLabel(p.date),
   };
 }
 
-const groups = ERAS.map((e) => ({
-  ...e,
-  items: photos.filter((p) => p.era === e.era).map(frameData),
-})).filter((g) => g.items.length > 0);
+const groups = ERAS.map((e) => {
+  const items = photos.filter(p => p.era === e.era);
+  const panels = photoPanels(slug, e.era, items).map(panel =>
+    panel.map(({photo, number}) => ({ ...frameData(photo), number }))
+  );
+  return { ...e, panels, count: items.length };
+}).filter(g => g.count > 0);
 
 const total = photos.length;
 ---
@@ -117,12 +121,12 @@ const total = photos.length;
               type="button"
               role="tab"
               data-seg={g.era}
-              style={`flex-grow:${g.items.length}`}
-              aria-label={`Jump to ${g.label}, ${g.items.length} photos`}
+              style={`flex-grow:${g.count}`}
+              aria-label={`Jump to ${g.label}, ${g.count} photos`}
             >
               <span class="seg__fill" data-seg-fill />
               <span class="seg__label">
-                {g.label} <i>{`${g.items.length} ${g.items.length === 1 ? "photo" : "photos"}`}</i>
+                {g.label} <i>{`${g.count} ${g.count === 1 ? "photo" : "photos"}`}</i>
               </span>
             </button>
           ))}
@@ -132,56 +136,61 @@ const total = photos.length;
       <div class="strip__track" data-strip-track>
         {groups.map((g) => (
           <div class="strip__group" data-group={g.era} data-label={g.label}>
-            {g.items.map((f, i) => (
-              <button
-                class:list={["frame", { "frame--drop": f.drop }]}
-                type="button"
-                data-lightbox
-                data-full={f.full}
-                data-full-hi={f.fullHi}
-                data-full-zoom={f.fullZoom}
-                data-w={f.w}
-                data-h={f.h}
-                data-era={`${g.label}${f.when ? ` · ${f.when}` : ""}`}
-                data-video={f.video || undefined}
-                aria-label={`${title}, ${g.label} ${f.video ? "clip" : "photo"} ${i + 1}, open full screen`}
-              >
-                {f.video ? (
-                  /* src is withheld until the clip scrolls into view (see
-                     islands/strip-video) so a page of strips doesn't pull
-                     down every megabyte at once. */
-                  <video
-                    class="frame__video"
-                    data-strip-video={f.video}
-                    poster={f.thumb}
-                    width={f.w || undefined}
-                    height={f.h || undefined}
-                    muted
-                    loop
-                    playsinline
-                    preload="none"
-                    aria-label={`${title}, ${g.label.toLowerCase()} clip`}
-                  />
-                ) : (
-                  <img
-                    src={f.thumb}
-                    srcset={f.thumbset}
-                    sizes="(max-width: 620px) 340px, 524px"
-                    width={f.w || undefined}
-                    height={f.h || undefined}
-                    loading="lazy"
-                    decoding="async"
-                    alt={`${title}, ${g.label.toLowerCase()} photo`}
-                  />
-                )}
-                <span class="frame__era">
-                  {g.label}
-                  {f.when ? ` · ${f.when}` : ""}
-                </span>
-                {f.label && (
-                  <span class:list={["frame__id", { "frame__id--drop": f.drop }]}>{f.label}</span>
-                )}
-              </button>
+            {g.panels.map(panel => (
+              <div class="photo-panel" data-count={panel.length}>
+                {panel.map(f => (
+                  <button
+                    class:list={["frame", { "frame--drop": f.drop }]}
+                    type="button"
+                    data-lightbox
+                    data-full-mobile={f.video ? f.thumb : f.mobile}
+                    data-full={f.full}
+                    data-full-hi={f.fullHi}
+                    data-full-zoom={f.fullZoom}
+                    data-w={f.w}
+                    data-h={f.h}
+                    data-era={`${g.label}${f.when ? ` · ${f.when}` : ""}`}
+                    data-video={f.video || undefined}
+                    aria-label={`${title}, ${g.label} ${f.video ? "clip" : "photo"} ${f.number}, open full screen`}
+                  >
+                    {f.video ? (
+                      /* src is withheld until the clip scrolls into view (see
+                         islands/strip-video) so a page of strips doesn't pull
+                         down every megabyte at once. */
+                      <video
+                        class="frame__video"
+                        data-strip-video={f.video}
+                        poster={f.thumb}
+                        width={f.w || undefined}
+                        height={f.h || undefined}
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                        aria-label={`${title}, ${g.label.toLowerCase()} clip`}
+                      />
+                    ) : (
+                      <img
+                        src={f.thumb}
+                        srcset={f.thumbset}
+                        sizes={panel.length === 1 ? "(max-width: 620px) 340px, 524px" : panel.length <= 3 ? "300px" : "190px"}
+                        width={f.w || undefined}
+                        height={f.h || undefined}
+                        loading="lazy"
+                        decoding="async"
+                        alt={`${title}, ${g.label.toLowerCase()} photo`}
+                      />
+                    )}
+                    <span class="frame__era">
+                      {g.label}
+                      {f.when ? ` · ${f.when}` : ""}
+                    </span>
+                    {f.label && (
+                      <span class:list={["frame__id", { "frame__id--drop": f.drop }]}>{f.label}</span>
+                    )}
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
         ))}

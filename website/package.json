@@ -19,6 +19,7 @@
     "sharp": "^0.34.1"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "concurrently": "^9.1.2"
   }
 }

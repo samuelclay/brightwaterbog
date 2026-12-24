@@ -1,0 +1,118 @@
+---
+// Equal Web Mercator extents, centered on the trail between Man and Woman.
+// Local derivatives keep the comparison usable without live map embeds.
+const viewer = (id: string) =>
+  `https://www.arcgis.com/apps/mapviewer/index.html?layers=${id}&center=-72.42132,42.49877&level=18`;
+const layers = [
+  ["1993", "1990s", "e3174b1c2c094bcf85d28ac0625a7322", "1990s", "May 1, 1993. The state index dates sheet 125914. The open ground shows up pale against the trees."],
+  ["2001", "2001", "ffdaf903b1ba40409c04b09c869d640f", "2001-2003", "April 2001. The view falls between the ring drawing and the year on its film credit. Neither sculpture is easy to pick out."],
+  ["2005", "2005", "51567d33a9c4479380a8e2e923fc0d22", "2005", "April 2005. Small marks appear near both sites. Compare their positions in the next image."],
+  ["2009", "2008-09", "c436d2041a4743e3a7981e1fe3705fae", "20082009", "Spring 2009. MassGIS lists tile 12479170 in the second year of the 2008–09 survey."],
+  ["2014", "2013-14", "8b90d219b82040458067ab7adb272b3f", "20132014", "Spring 2014. The survey spans two years. The state index dates tile 18TYN110070, which covers both sites, to 2014."],
+  ["2019", "2019", "b85d8ef7f09c49bd9170f00b3ce3b11e", "2019", "Spring 2019. Look for the dark diagonal in the grass at Tetris and the small pale mark by the water."],
+  ["2021", "2021", "bd1ea555a71649508cb215edcc73feaa", "2021", "Spring 2021. Compare the bank beside the ring with the proposed viewing platform on page 41 of the 2022 trail plans."],
+  ["2023", "2023", "6c7009c789354573a42af7251fb768a4", "2023", "Spring 2023. A pale path now ends at a platform beside the pond. Look just to the left for the ring."],
+  ["2025", "2025", "a3bbd504c80746ac9aedc7b5ca4e0d00", "2025", "Spring 2025. The path and platform make useful landmarks for tracing the shoreline back through the earlier surveys."],
+];
+---
+<section id="research-maps" aria-labelledby="maps-title">
+  <div class="map-heading">
+    <h3 id="maps-title">The clearing from above</h3>
+    <label><input type="checkbox" checked /> Show sculpture locations</label>
+  </div>
+  <div class="atlas">
+    <div class="compare">
+      <div class="years" role="group" aria-label="Aerial photography year">
+        {layers.map(([year], i) => (
+          <button type="button" aria-pressed={i === 0 ? "true" : "false"} aria-controls={`aerial-${year}`}>{year}</button>
+        ))}
+      </div>
+      {layers.map(([year, file, id, period, note], i) => (
+        <figure id={`aerial-${year}`} hidden={i !== 0}>
+          <div class="sheet">
+            <a href={`/research/ames-${file}.webp`} target="_blank" rel="noopener">
+              <img width="860" height="530" loading="lazy" src={`/research/ames-${file}.webp`} alt={`${year} aerial view of the two clearings at the western end of the water. Open without markers.`} />
+            </a>
+            <span class="pin ring">Stargate</span>
+            <span class="pin grid">Tetris</span>
+          </div>
+          <figcaption>
+            <p>{note}</p>
+            <a href={viewer(id)}>Open map ↗</a>
+            <a href={`https://www.arcgis.com/home/item.html?id=${id}`}>MassGIS layer ↗</a>
+            <a href={`https://www.mass.gov/info-details/massgis-data-${period}-aerial-imagery`}>Survey notes ↗</a>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="interpret">
+      <p>Switch years to follow the same stretch of shoreline. The labels mark the approximate positions of the two works today. Hide them to compare the details underneath.</p>
+      <p>At <a href="#research-tetris">Tetris</a>, compare 2001 with 2005 and 2009. The marks in the later views could suggest a move to the clearing. A base and its shadow can fill just a few pixels, so an indistinct early view can’t prove the site was empty.</p>
+      <h4>Maps &amp; indexes</h4>
+      <ul>
+        <li><a href="https://maps.massgis.digital.mass.gov/MassMapper/MassMapper.html">MassMapper ↗</a> · <a href="https://www.mass.gov/info-details/massachusetts-interactive-property-map">State parcels ↗</a></li>
+        <li><a href="https://www.arcgis.com/home/item.html?id=3b81cfffff914035a1426621fd35341d">Shutesbury GIS ↗</a> · <a href="https://next.axisgis.com/ShutesburyMA/">Town parcels ↗</a></li>
+        <li>DigitalGlobe views · <a href={viewer("1ba49834cb5c409cbe88e5519a192216")}>2011–12 ↗</a> · <a href={viewer("70618f7b1fe0409da232501e1a562e67")}>2015 ↗</a></li>
+        <li><a href="https://www.mass.gov/info-details/massgis-data-digital-orthophoto-index">MassGIS sheet index ↗</a></li>
+        <li><a href="https://www.mass.gov/info-details/massgis-data-20082009-aerial-imagery-index">2008–09 flight index ↗</a></li>
+        <li><a href="https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2013_30cm_jp2/Downloadlinks_2013_14_orthos.zip">2013–14 tile index · ZIP ↗</a></li>
+      </ul>
+      <small>Imagery from MassGIS and USGS. North is up.</small>
+    </div>
+  </div>
+</section>
+
+<script>
+  const map = document.getElementById("research-maps");
+  const years = map?.querySelectorAll<HTMLButtonElement>("button[aria-controls]");
+  years?.forEach(button => button.addEventListener("click", () => {
+    years.forEach(other => {
+      const selected = other === button;
+      other.setAttribute("aria-pressed", String(selected));
+      document.getElementById(other.getAttribute("aria-controls")!)!.hidden = !selected;
+    });
+  }));
+</script>
+
+<style>
+  #research-maps { scroll-margin-top: 5.5rem; }
+  .map-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; align-items: baseline; margin-bottom: 1.35rem; }
+  h3 { font: 410 clamp(1.9rem, 4vw, 2.7rem)/1.12 var(--font-display); }
+  label { cursor: pointer; display: flex; align-items: center; gap: .5rem; color: var(--ink-dim); font: 500 .76rem/1.5 var(--font-mono); padding-block: .4rem; }
+  input { width: 1rem; height: 1rem; accent-color: var(--accent); }
+  .map-heading:has(input:not(:checked)) + .atlas .pin { display: none; }
+  .atlas { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(1.5rem, 5vw, 4rem); }
+  .years { display: grid; grid-template-columns: repeat(9, 1fr); gap: .3rem; margin-bottom:.65rem; }
+  button {
+    font: 500 clamp(.76rem, 1.4vw, .94rem)/1 var(--font-mono);
+    padding: 1rem .1rem; border-radius:var(--radius); border:1px solid var(--came-strong); color: var(--ink-dim);
+  }
+  button[aria-pressed="true"] { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+  button[aria-pressed="false"]:hover { color: var(--ink); }
+  .sheet { position: relative; }
+  img { width: 100%; height: auto; }
+  .pin {
+    position: absolute; z-index: 1; background: #14201af0; color: #fff3da;
+    font: 500 .68rem/1 var(--font-mono); padding: .38rem .5rem; pointer-events: none;
+  }
+  .pin::before {
+    content: ""; display: block; width: .57rem; height: .57rem;
+    border: 2px solid white; background: #b23625; position: absolute;
+    left: -.9rem; top: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 1px #172017;
+  }
+  .ring { left: calc(46.16% + .9rem); top: 23.02%; transform: translateY(-50%); }
+  .ring::before { border-radius: 50%; background: #123b35; }
+  .grid { left: calc(53.37% + .9rem); top: 76.23%; transform: translateY(-50%); }
+  .interpret p { margin-bottom: .85em; }
+  h4 { font: 500 .76rem/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; margin-top: 1.4rem; }
+  li a { display:inline-block; padding:.24rem 0; }
+  ul { list-style: none; padding: 0; margin: .45rem 0 1rem; font-size: 1rem; }
+  figcaption, small { display: block; color: var(--ink-dim); line-height: 1.4; font-size: .96rem; }
+  figcaption { margin-top: .85rem; }
+  figcaption a { display: inline-block; padding: .6rem 1rem 0 0; }
+  @media(max-width: 740px) { .atlas { grid-template-columns: 1fr; } }
+  @media(max-width: 490px) {
+    .years { grid-template-columns: repeat(3, 1fr); }
+    button { padding: .9rem 0; font-size: .84rem; }
+  }
+</style>

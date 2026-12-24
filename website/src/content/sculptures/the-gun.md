@@ -1,6 +1,7 @@
 ---
 title: The Gun
 artist: Julian Janowitz
+year: "c. 2000"
 pathOrder: 6
 section: outdoor
 glass: garnet
@@ -14,3 +15,4 @@ modernFolders:
 summary: A stained-glass gun. Provocative, unmistakable.
 ---
 
+Writing about his visit in 2017, journalist Hunter Styles described a long white candle on the drive to Ames Pond. A change of angle turned the candle into a pistol.

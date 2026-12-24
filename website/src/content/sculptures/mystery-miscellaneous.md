@@ -1,6 +1,7 @@
 ---
 title: Mystery Miscellaneous
 artist: Julian Janowitz
+year: "c. 2001"
 section: unplaced
 glass: violet
 scannedFolders:

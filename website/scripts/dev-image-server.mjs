@@ -35,9 +35,8 @@ function resolveKey(key) {
 
 // Videos are served as-is (already transcoded at ingest), with byte ranges —
 // Safari won't play a clip from a source that can't answer a Range request.
-async function serveVideo(req, res, key) {
-  const abs = resolveKey(key);
-  if (!abs) return send(res, 404, `no such video: ${key}`);
+async function serveMedia(req, res, abs, archive = false) {
+  if (!abs || !existsSync(abs)) return send(res, 404, "not found");
   const st = await stat(abs);
   const size = st.size;
   // Revalidate every time (dev iterates on clips in place): a cheap 304 when
@@ -45,12 +44,12 @@ async function serveVideo(req, res, key) {
   const etag = `"${size}-${Math.round(st.mtimeMs)}"`;
   if (req.headers["if-none-match"] === etag) return send(res, 304, "", { ETag: etag });
   const base = {
-    "Content-Type": "video/mp4",
+    "Content-Type": abs.endsWith(".pdf") ? "application/pdf" : "video/mp4",
     "Accept-Ranges": "bytes",
     "Cache-Control": "no-cache",
     ETag: etag,
     "Last-Modified": st.mtime.toUTCString(),
-    "Access-Control-Allow-Origin": "*",
+    ...(archive ? { "Cross-Origin-Resource-Policy": "same-site" } : { "Access-Control-Allow-Origin": "*" }),
   };
   const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
   if (m) {
@@ -74,7 +73,18 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://localhost:${PORT}`);
     if (url.pathname.startsWith("/video/")) {
-      return await serveVideo(req, res, decodeURIComponent(url.pathname.slice("/video/".length)));
+      return await serveMedia(req, res, resolveKey(decodeURIComponent(url.pathname.slice("/video/".length))));
+    }
+    if (url.pathname.startsWith("/archive/")) {
+      // Only local browsers may open the personal copies. Never expose these
+      // through a LAN preview, a forwarded host or the public image ladder.
+      const key = url.pathname.slice("/archive/".length);
+      if (!["::1", "127.0.0.1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress)
+          || !/^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$/.test(req.headers.host ?? "")
+          || !/^(films\/[a-zA-Z0-9_-]+\.mp4|(articles|maps|records)\/[a-zA-Z0-9_-]+\.pdf)$/.test(key)) {
+        return send(res, 404, "not found");
+      }
+      return await serveMedia(req, res, path.resolve(REPO, "../brightwaterbog-archive", key), true);
     }
     if (!url.pathname.startsWith("/img/")) return send(res, 404, "not found");
 

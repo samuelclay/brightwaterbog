@@ -94,7 +94,7 @@ function init() {
   // first stop's header reaches its top edge — so the map never overlaps
   // anything above Stargate. The rail view ignores the class (the rail is in
   // flow beside the stops there, and never reaches the hero).
-  function syncRailVisibility() {
+  const syncRailVisibility = () => {
     if (!rail) return;
     const head = (stops[0].querySelector(".stop__head") as HTMLElement) ?? stops[0];
     // The card keeps its box while hidden (visibility, not display), so its
@@ -104,7 +104,7 @@ function init() {
     const show = head.getBoundingClientRect().top <= minimap.getBoundingClientRect().top;
     rail.classList.toggle("is-shown", show);
     if (!show && isOpen()) setOpenRef?.(false);
-  }
+  };
   let setOpenRef: ((open: boolean) => void) | null = null;
 
   function update() {

@@ -1,0 +1,31 @@
+---
+import { morton, kestrel } from "../data/research";
+const obituary = "https://www.legacy.com/us/obituaries/gazettenet/name/julian-janowitz-obituary?id=8419636";
+const history = "https://www.kestreltrust.org/news/julian-janowitz-gift-art-nature/";
+const dates = [
+  ["1929", "Born in Paterson, New Jersey, on June 5. Both of Julian’s parents worked in the silk mills.", obituary],
+  ["Early 1960s", "Julian came to the Pioneer Valley and helped establish the mental health service at UMass Amherst as its first director.", obituary],
+  ["1976", "He bought the land on March 31. His son David, a carpenter and volunteers helped build the house Julian designed. He moved in on Christmas Day.", obituary],
+  ["2003", "A conservation restriction protected the forest and wetlands surrounding Ames Pond.", history],
+  ["2007", "Tom Morton’s profile records Julian at home, describing the light that comes from inside a sculpture.", morton(901, "Light").href],
+  ["2018–21", "Julian spoke with Kestrel in March 2018. He died in October 2019. In 2021 Kestrel received the land and several sculptures through his will.", kestrel(30, "Interview").href],
+];
+---
+<section id="research-life" aria-labelledby="life-title">
+  <h3 id="life-title">Julian Janowitz at Ames Pond</h3>
+  <dl>
+    {dates.map(([date,text,href]) => (
+      <div><dt><a href={href}>{date} ↗</a></dt><dd>{text}</dd></div>
+    ))}
+  </dl>
+</section>
+<style>
+  h3 { font:410 clamp(1.9rem,4vw,2.7rem)/1.12 var(--font-display); margin-bottom:1.55rem; }
+  dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.7rem 2rem; margin:0; }
+  dl div { border-top:1px solid var(--came-strong); padding-top:.9rem; }
+  dt { font:450 1.45rem/1.2 var(--font-display); }
+  dt a { text-decoration:none; }
+  dd { color:var(--ink-dim); margin:.55rem 0 0; font-size:1.04rem; line-height:1.4; }
+  @media(max-width:800px) { dl { grid-template-columns:1fr 1fr; } }
+  @media(max-width:540px) { dl { grid-template-columns:1fr; gap:1.1rem; } }
+</style>

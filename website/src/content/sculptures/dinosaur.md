@@ -1,6 +1,7 @@
 ---
 title: Dinosaur
 artist: Julian Janowitz
+year: "c. 2000"
 section: indoor
 glass: teal
 scannedFolders:

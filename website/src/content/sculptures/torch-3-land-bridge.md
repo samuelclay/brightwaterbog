@@ -2,6 +2,7 @@
 title: Torch №3
 kicker: Land Bridge
 artist: Julian Janowitz
+year: "c. 2000"
 pathOrder: 13
 section: outdoor
 glass: teal
@@ -15,3 +16,4 @@ modernFolders:
 summary: 'The third torch, at the land bridge.'
 ---
 
+An April 2000 drawing kept with the photographs of the Land Bridge torch shows a flame twisting to a single point. It may be a study for this torch or an idea for another in the series.

@@ -1,0 +1,70 @@
+[
+  {
+    "name": "Jean Arp",
+    "title": "Cloud Shepherd",
+    "detail": "Arp gave an abstract bronze the swelling contours of a living thing. Julian saw shapes like these in the snow piled on branches.",
+    "portrait": {
+      "file": "/research/artists/arp.webp",
+      "href": "https://commons.wikimedia.org/wiki/File%3AHans_Arp.JPG",
+      "by": "De Stijl",
+      "license": ""
+    },
+    "work": {
+      "file": "/research/artists/cloud-shepherd.webp",
+      "href": "https://commons.wikimedia.org/wiki/File%3AHansArp-CloudShepher1953.JPG",
+      "by": "Caracas1830",
+      "license": "by-sa/2.5"
+    }
+  },
+  {
+    "name": "Isamu Noguchi",
+    "title": "Akari 10A",
+    "detail": "Bamboo ribs give Noguchi’s paper lantern its shape. The lines stay visible when it glows, much like the seams in Julian’s glass.",
+    "portrait": {
+      "file": "/research/artists/noguchi.webp",
+      "href": "https://commons.wikimedia.org/wiki/File%3AIsamu_Noguchi%2C_1983_%28cropped%29.jpg",
+      "by": "Los Angeles Times",
+      "license": "by/4.0"
+    },
+    "work": {
+      "file": "/research/artists/akari.webp",
+      "href": "https://commons.wikimedia.org/wiki/File%3AIsamu_Noguchi_Luminaire_Lanterne_Akari_10_A_Mus%C3%A9e_des_Arts_D%C3%A9coratifs_Paris.jpg",
+      "by": "THOR",
+      "license": "by/2.0"
+    }
+  },
+  {
+    "name": "Barbara Hepworth",
+    "title": "Dual Form",
+    "detail": "A hole through each bronze brings the world beyond into the sculpture. At Stargate, the opening holds a changing view of Ames Pond.",
+    "portrait": {
+      "file": "/research/artists/hepworth.webp",
+      "href": "https://commons.wikimedia.org/wiki/File%3ABarbara_Hepworth_%281966%29_by_Erling_Mandelmann.jpg",
+      "by": "Erling Mandelmann",
+      "license": "by-sa/3.0"
+    },
+    "work": {
+      "file": "/research/artists/dual-form.webp",
+      "href": "https://commons.wikimedia.org/wiki/File%3ADSCN1791DualFormStIves.jpg",
+      "by": "Vernon39",
+      "license": ""
+    }
+  },
+  {
+    "name": "Constantin Brâncuși",
+    "title": "The Kiss",
+    "detail": "Two figures share the outline of one block. In the Dancers, two bodies meet above an arch of open air.",
+    "portrait": {
+      "file": "/research/artists/brancusi.webp",
+      "href": "https://commons.wikimedia.org/wiki/File%3AEdward_Steichen_-_Brancusi.jpg",
+      "by": "Edward Steichen",
+      "license": ""
+    },
+    "work": {
+      "file": "/research/artists/the-kiss.webp",
+      "href": "https://upload.wikimedia.org/wikipedia/en/7/7e/Constantin_Brancusi%2C_1907-08%2C_The_Kiss%2C_Exhibited_at_the_Armory_Show_and_published_in_the_Chicago_Tribune%2C_25_March_1913..jpg",
+      "by": "Chicago Tribune, 1913",
+      "license": ""
+    }
+  }
+]

@@ -3,6 +3,7 @@
 // trackpad.
 
 interface Item {
+  thumbnail: HTMLImageElement | null;
   full: string;
   hi: string;
   zoom: string;
@@ -19,7 +20,15 @@ function init() {
   const img = document.querySelector<HTMLImageElement>("[data-lightbox-img]");
   const vid = document.querySelector<HTMLVideoElement>("[data-lightbox-video]");
   if (!root || !stage || !img) return;
+  bindLightbox(root, stage, img, vid);
+}
 
+function bindLightbox(
+  root: HTMLElement,
+  stage: HTMLElement,
+  img: HTMLImageElement,
+  vid: HTMLVideoElement | null,
+) {
   // Whichever of <img>/<video> is currently on stage. Every gesture — zoom,
   // pan, swipe, dismiss — drives this rather than the <img> directly, so
   // clips get the same handling photos do.
@@ -56,6 +65,7 @@ function init() {
   // Neighbor photo element shown during carousel swipes/slides.
   let peer: HTMLElement | null = null;
   let peerDir: 1 | -1 = 1;
+  let peerItem: Item | null = null;
 
   const MIN = 1;
   // Deep zoom: the construction detail is the point. Past the source's own
@@ -171,7 +181,7 @@ function init() {
   const stageWidth = () => stage.getBoundingClientRect().width;
 
   function upgradeHi(item: Item) {
-    if (item.video) return; // clips have no resolution ladder
+    if (item.video || !item.hi || item.hi === item.full) return;
     const hi = new Image();
     hi.onload = () => {
       if (items[index] === item && !zoomApplied) {
@@ -179,17 +189,18 @@ function init() {
         hiLoaded = true;
       }
     };
+    hi.fetchPriority = "low";
     hi.src = item.hi;
   }
 
-  // The 2600px tier runs out of pixels fast once zoomed on a hi-DPR phone.
+  // Phones skip the intermediate 2600px tier while swiping.
   // The first zoom gesture on each photo fetches the near-original-width
   // render and swaps it in after decode, so the swap never paints a flash.
   function upgradeZoom() {
     if (zoomRequested) return;
     zoomRequested = true;
     const item = items[index];
-    if (!item?.zoom || item.zoom === item.hi || item.video) return;
+    if (!item?.zoom || item.zoom === item.full || item.video) return;
     const z = new Image();
     z.onload = () => {
       const swap = () => {
@@ -200,6 +211,7 @@ function init() {
       };
       z.decode ? z.decode().then(swap, swap) : swap();
     };
+    z.fetchPriority = "high";
     z.src = item.zoom;
   }
 
@@ -248,7 +260,7 @@ function init() {
         stash(vid);
       }
       img.hidden = false;
-      img.src = item.full;
+      showPhoto(img, item);
       media = img;
     }
   }
@@ -270,13 +282,14 @@ function init() {
     const g = document.createElement("img");
     g.className = img.className;
     g.alt = "";
-    g.src = item.full;
+    showPhoto(g, item);
     return g;
   }
 
   function removePeer() {
     peer?.remove();
     peer = null;
+    peerItem = null;
   }
 
   // Clip neighbours are built ahead of the swipe (cued to their poster frame,
@@ -309,38 +322,52 @@ function init() {
     prepared.clear();
   }
 
-  // Preload every photo in the carousel as soon as it opens — nearest
-  // neighbors first, a few at a time — so slides never animate in empty.
-  const preloadedUrls = new Set<string>();
-  let preloadToken = 0;
-  function preloadAll(list: Item[], start: number) {
-    const token = ++preloadToken;
-    const n = list.length;
-    const seen = new Set([start]);
-    const seq: number[] = [];
-    for (let d = 1; seen.size < n; d++) {
-      for (const idx of [(start + d) % n, (start - d + n) % n]) {
-        if (!seen.has(idx)) {
-          seen.add(idx);
-          seq.push(idx);
-        }
-      }
+  // Retain decoded images around the current slide. URL history alone cannot
+  // tell us what is still in a phone's image cache after several swipes.
+  const photos = new Map<Item, { image: HTMLImageElement; ready: boolean }>();
+
+  function preparePhotos(at: number, dir: 1 | -1) {
+    // Move the window at the start of the slide, including when reversing
+    // direction. A Set also handles wraparound in two- and three-photo sets.
+    const nearby = (offset: number) => items.at((at + dir * offset) % items.length)!;
+    const wanted = new Set([0, 1, -1, 2, 3].map(nearby));
+    for (const [item, entry] of photos) {
+      if (wanted.has(item)) continue;
+      photos.delete(item);
+      if (!entry.ready) entry.image.removeAttribute("src");
     }
-    let i = 0;
-    const next = () => {
-      if (token !== preloadToken) return;
-      while (i < seq.length && preloadedUrls.has(list[seq[i]].full)) i++;
-      if (i >= seq.length) return;
-      const url = list[seq[i++]].full;
-      const im = new Image();
-      im.onload = () => {
-        preloadedUrls.add(url);
-        next();
-      };
-      im.onerror = next;
-      im.src = url;
-    };
-    for (let k = 0; k < 3; k++) next();
+    for (const item of wanted) {
+      // Only warm a clip's still poster here. Moving video stays limited
+      // to the immediate neighbours in prepareNeighbours().
+      const priority = item === nearby(0) || item === nearby(1) ? "high" : "auto";
+      if ((item === nearby(1) || item === nearby(-1)) && item.thumbnail && !item.thumbnail.complete) {
+        item.thumbnail.loading = "eager";
+      }
+      const existing = photos.get(item);
+      if (existing) {
+        existing.image.fetchPriority = priority;
+        continue;
+      }
+      const image = new Image();
+      const entry = { image, ready: false };
+      photos.set(item, entry);
+      image.fetchPriority = priority;
+      image.src = item.full;
+      image.decode().then(() => {
+        if (photos.get(item) !== entry) return;
+        entry.ready = true;
+        if (!item.video && items[index] === item && !hiLoaded && !zoomApplied) img.src = item.full;
+        if (peer instanceof HTMLImageElement && peerItem === item) peer.src = item.full;
+      }, () => {
+        // Keep the strip preview on failure and allow a later swipe to retry.
+        if (photos.get(item) === entry) photos.delete(item);
+      });
+    }
+  }
+
+  function showPhoto(target: HTMLImageElement, item: Item) {
+    const thumb = item.thumbnail;
+    target.src = photos.get(item)?.ready ? item.full : thumb?.currentSrc || thumb?.src || item.full;
   }
 
   // Create (or keep) the neighbor photo sitting one stage-width away in the
@@ -357,6 +384,7 @@ function init() {
     stage.appendChild(g);
     peer = g;
     peerDir = dir;
+    peerItem = items[i];
   }
 
   // The pill sits inside the photo's bottom-left corner (like the thumbnail
@@ -399,6 +427,7 @@ function init() {
     zoomApplied = false;
     sliding = false;
     removePeer();
+    preparePhotos(index, 1);
     showItem(item);
     resetTransform();
     setEra(item);
@@ -419,6 +448,7 @@ function init() {
     const nextIndex = (index + dir + items.length) % items.length;
     const item = items[nextIndex];
     ensurePeer(dir);
+    preparePhotos(nextIndex, dir);
     const p = peer!;
     p.getBoundingClientRect(); // commit the start position before animating
     const t = reduce ? "none" : `transform ${SLIDE_MS}ms ${SLIDE_EASE}`;
@@ -428,6 +458,7 @@ function init() {
     outgoing.style.transform = `translateX(${-dir * width}px)`;
     p.style.transform = "translateX(0px)";
     const finish = () => {
+      if (peer !== p || !sliding) return;
       index = nextIndex;
       hiLoaded = false;
       zoomRequested = false;
@@ -442,7 +473,7 @@ function init() {
       media.style.opacity = "0";
       let revealed = false;
       const reveal = () => {
-        if (revealed) return;
+        if (revealed || peer !== p || !sliding) return;
         revealed = true;
         media.style.opacity = "1";
         if (peer === p) peer = null;
@@ -461,6 +492,7 @@ function init() {
       } else {
         const v = media as HTMLVideoElement;
         const arm = () => {
+          if (revealed || peer !== p || !sliding) return;
           // Freeze the sliding copy so the frame the real player seeks to is
           // the one on screen when it's revealed, not a few frames behind it.
           if (p instanceof HTMLVideoElement) {
@@ -511,7 +543,6 @@ function init() {
     root.setAttribute("aria-hidden", "false");
     requestAnimationFrame(() => root.classList.add("is-open"));
     render(start);
-    preloadAll(list, index);
     startEraTracking();
     document.addEventListener("keydown", onKey);
   }
@@ -532,7 +563,11 @@ function init() {
   }
 
   function close() {
-    preloadToken++; // stop launching new preloads once closed
+    sliding = false;
+    for (const { image, ready } of photos.values()) {
+      if (!ready) image.removeAttribute("src");
+    }
+    photos.clear();
     window.clearTimeout(bakeTimer);
     syncStrip();
     unblockNativeZoom();
@@ -547,7 +582,8 @@ function init() {
       removePeer();
       dropPrepared();
       sliding = false;
-      img.src = "";
+      items = [];
+      img.removeAttribute("src");
       img.style.opacity = "1";
       // Stop decoding the clip once it's out of sight.
       if (vid) {
@@ -772,9 +808,11 @@ function init() {
 
   // ---- wire up triggers ----
   function itemsFromStrip(track: Element): Item[] {
+    const phone = window.matchMedia("(max-width: 700px)").matches;
     return Array.from(track.querySelectorAll<HTMLElement>("[data-lightbox]")).map((el) => ({
-      full: el.dataset.full ?? "",
-      hi: el.dataset.fullHi ?? el.dataset.full ?? "",
+      thumbnail: el.querySelector("img"),
+      full: (phone && el.dataset.fullMobile) || el.dataset.full || "",
+      hi: phone ? "" : el.dataset.fullHi ?? "",
       zoom: el.dataset.fullZoom ?? el.dataset.fullHi ?? el.dataset.full ?? "",
       w: Number(el.dataset.w) || 0,
       h: Number(el.dataset.h) || 0,
@@ -788,6 +826,12 @@ function init() {
     if (frame) {
       const track = frame.closest("[data-strip-track]");
       if (!track) return;
+      // Research citations are real links so they also work without JS
+      // or when opened in a separate tab.
+      if (frame instanceof HTMLAnchorElement) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+      }
       const list = itemsFromStrip(track);
       const start = Array.from(track.querySelectorAll("[data-lightbox]")).indexOf(frame);
       open(list, Math.max(0, start), track as HTMLElement);

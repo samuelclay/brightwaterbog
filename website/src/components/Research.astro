@@ -1,0 +1,164 @@
+---
+import type { CollectionEntry } from "astro:content";
+import SourceLibrary from "./SourceLibrary.astro";
+import ResearchArtists from "./ResearchArtists.astro";
+import ResearchLife from "./ResearchLife.astro";
+import { findings, aliases } from "../data/research";
+import ResearchPhotos from "./ResearchPhotos.astro";
+import ResearchMaps from "./ResearchMaps.astro";
+
+interface Props { entries: CollectionEntry<"sculptures">[] }
+const byId = new Map(Astro.props.entries.map(entry => [entry.id, entry.data]));
+const sortYear = (label: string) => Number(label.replace(/^c\. /, ""));
+const works = findings.map(finding => {
+  const work = byId.get(finding.slug);
+  if (!work) throw new Error(`Missing sculpture for research entry ${finding.slug}`);
+  if (!work.year) throw new Error(`Missing date for ${finding.slug}`);
+  const prefix = work.section === "outdoor" ? "stop" : "piece";
+  return { ...finding, ...work, year: work.year, alias: aliases[finding.slug], back: `#${prefix}-${finding.slug}` };
+}).sort((a, b) => sortYear(a.year) - sortYear(b.year));
+---
+<section id="research" aria-labelledby="research-title">
+  <header>
+    <h2 id="research-title" class="section-head__title">Research</h2>
+    <nav aria-label="Research">
+      <a href="#research-works">Works &amp; dates</a>
+      <a href="#research-life">Life</a>
+      <a href="#research-poem">A poem in the woods</a>
+      <a href="#research-maps">GIS maps</a>
+      <a href="#research-sources">Films &amp; articles</a>
+    </nav>
+  </header>
+
+  <section id="research-works" aria-labelledby="works-title">
+    <h3 id="works-title">Works &amp; dates</h3>
+    {works.map(({slug, title, alias, year, text, kind, links, images, comparison, back, glass}) => (
+      <details id={`research-${slug}`} style={`--glass:var(--${glass})`}>
+        <summary>
+          <span class="when">{year}</span>
+          <span class="name">{title}{alias && <em> / {alias}</em>}</span>
+          <span class="kind">{kind}</span>
+        </summary>
+        <div class="notes">
+          <p>{text}</p>
+          <div class="links">
+            {links.map(({href,label}) => <a href={href}>{label}{!href.startsWith("#") && " ↗"}</a>)}
+            <a href={back}>View {title} ↑</a>
+          </div>
+          <ResearchPhotos images={images} />
+          {(slug === "tetris" || slug === "stargate") && (
+            <div class="comparison">
+              <h4>{title} from above</h4>
+              <p>{slug === "tetris"
+                ? "The clearing looks bare in 2001. A dark mark appears near the stone in 2005, with a longer shadow in 2009. The early photographs are too coarse to distinguish the glass from the ground."
+                : "The water’s edge runs across the lower right corner. A small pale shape appears beside the pond in 2005 and again in 2009. The ring’s 2002 film credit falls between the first two color views."}</p>
+              <div class="aerials" data-strip-track>
+                {["1993","2001","2005","2009"].map(date => {
+                  const file = `/research/${slug}-${date}.webp`;
+                  return <a href={file} data-lightbox data-full={file} data-era={`${title} · ${date}`}>
+                    <img src={file} width="148" height="148" loading="lazy" alt={`${title} site, MassGIS aerial photograph, ${date}`} />
+                    {date}
+                  </a>;
+                })}
+              </div>
+              <a class="atlas-link" href="#research-maps">Full maps and survey dates ↓</a>
+            </div>
+          )}
+          {comparison && (
+            <div class="comparison">
+              <h4>{comparison.title}</h4>
+              <p>{comparison.text}</p>
+              <ResearchPhotos layout="comparison" images={comparison.images} />
+            </div>
+          )}
+        </div>
+      </details>
+    ))}
+  </section>
+
+  <ResearchLife />
+  <ResearchArtists />
+  <ResearchMaps />
+  <SourceLibrary />
+</section>
+
+<script>
+  // Date links should open the cited entry on direct loads, repeat clicks
+  // and back/forward navigation. A native summary still toggles independently.
+  function reveal(hash: string) {
+    const item = document.getElementById(hash.slice(1));
+    if (item instanceof HTMLDetailsElement && item.closest("#research-works")) item.open = true;
+  }
+  document.addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#research-"]');
+    if (link) reveal(link.hash);
+  });
+  window.addEventListener("hashchange", () => reveal(location.hash));
+  reveal(location.hash);
+</script>
+
+<style>
+  #research {
+    --accent: color-mix(in oklab, var(--amber) 68%, var(--ink));
+    max-width: 1150px; margin: 0 auto; padding: clamp(4.8rem, 10vh, 7rem) clamp(1rem, 3vw, 3rem) 5rem;
+    border-top: 1px solid var(--came-strong);
+  }
+  #research :global(a:not([data-lightbox])) {
+    text-decoration-color: color-mix(in oklab, var(--accent) 65%, transparent);
+    text-decoration-thickness: 1px; text-underline-offset: .19em;
+  }
+  #research :global(a:not([data-lightbox]):hover) { color: var(--accent); text-decoration-color: currentColor; }
+  header, nav, .links { display: flex; flex-wrap: wrap; align-items: baseline; }
+  header { justify-content: space-between; gap: 1rem; padding-bottom: 1.8rem; }
+  nav, .kind, .when { font: 500 .76rem/1.52 var(--font-mono); }
+  nav, .kind { text-transform: uppercase; letter-spacing: .06em; }
+  nav { gap: .75rem 1.25rem; color: var(--ink-dim); }
+  h3 { font: 410 clamp(1.9rem, 4vw, 2.7rem)/1.12 var(--font-display); margin-bottom: 1.5rem; }
+  #research > :global(section) { margin-top: clamp(3.2rem, 7vw, 5.2rem); scroll-margin-top: 5rem; }
+  #research > #research-works { margin-top: 1.6rem; }
+  header { border-bottom: 1px solid var(--came-strong); }
+  .comparison { margin-top: 1.5rem; border-top: 1px solid var(--came-strong); padding-top: 1.5rem; }
+  .aerials { display: grid; grid-template-columns: repeat(4,1fr); gap: .7rem; margin: 1rem 0 .6rem; }
+  .aerials a { display:block; cursor:zoom-in; font:500 .79rem/1.5 var(--font-mono); color: var(--ink-dim); text-decoration:none; }
+  .aerials img { display:block; border-radius:var(--radius); width:100%; height:auto; margin-bottom:.35rem; }
+  .aerials a:hover img { outline:1px solid var(--accent); outline-offset:2px; }
+  .atlas-link { font-size: .98rem; }
+  details { border-top: 1px solid var(--came-strong); }
+  details:last-of-type { border-bottom: 1px solid var(--came-strong); }
+  details { scroll-margin-top: 5rem; }
+  summary {
+    cursor: pointer; display: grid; grid-template-columns: 8.2rem 1fr auto 1.25rem;
+    align-items: center; gap: .8rem; padding: .95rem .45rem .95rem 0; list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--ink-dim); text-align: right; font: 400 1.5rem/1 var(--font-mono); }
+  details[open] summary::after { content: "−"; }
+  details[open], summary:hover { background: color-mix(in oklab, var(--glass) 5%, transparent); }
+  summary:hover .name, details[open] .name { color: color-mix(in oklab, var(--glass) 60%, var(--ink)); }
+  .when { color: var(--ink-dim); padding-left: .72rem; border-left: 3px solid var(--glass); }
+  .name { font: 450 1.27rem/1.25 var(--font-display); }
+  .name em { font: italic 1.12rem/1.3 var(--font-body); color: var(--ink-dim); }
+  .kind { color: var(--ink-dim); font-size: .66rem; }
+  .notes { padding: .3rem 2rem 1.7rem 9rem; }
+  .notes p { color: var(--ink-dim); max-width: 66ch; line-height: 1.5; }
+  .links { font-size: 1rem; gap: .35rem 1.05rem; line-height: 1.4; margin-top: .7rem; }
+  h4 { font: 450 1.35rem/1.26 var(--font-display); margin-bottom: .55rem; }
+  @media (max-width: 850px) {
+    summary { grid-template-columns: 7rem 1fr 1rem; row-gap: .25rem; }
+    .kind { grid-row: 2; grid-column: 2; font-size: .61rem; }
+    summary::after { grid-row: 1 / 3; grid-column: 3; }
+    .notes { padding: .3rem 1rem 1.4rem; }
+  }
+  @media (max-width: 600px) {
+    .aerials { grid-template-columns: 1fr 1fr; }
+    nav { gap: .55rem .9rem; font-size: .65rem; }
+    summary { grid-template-columns: minmax(0, 1fr) 1rem; gap: .35rem; }
+    .when { font-size: .72rem; }
+    .name { grid-column: 1; grid-row: 2; font-size: 1.18rem; }
+    .kind { grid-column: 1; grid-row: 3; }
+    .notes > p { font-size: 1.02rem; }
+    summary::after { grid-column: 2; grid-row: 1 / 4; }
+    .notes { padding-inline: .6rem; }
+  }
+</style>

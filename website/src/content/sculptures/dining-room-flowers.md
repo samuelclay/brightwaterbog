@@ -1,6 +1,7 @@
 ---
 title: Dining Room Flowers
 artist: Julian Janowitz
+year: "c. 2000"
 section: indoor
 glass: rose
 scannedFolders:
