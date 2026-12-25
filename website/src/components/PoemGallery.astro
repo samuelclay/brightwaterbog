@@ -1,5 +1,6 @@
 ---
-import { imageUrl, srcset, STRIP_WIDTHS } from "../lib/imageUrl";
+import { poems } from "../data/poems";
+import { imageUrl, srcset, STRIP_WIDTHS, FULL_WIDTHS } from "../lib/imageUrl";
 
 interface PhotoEntry {
   key: string;
@@ -9,17 +10,20 @@ interface PhotoEntry {
 interface Props {
   photos: PhotoEntry[];
 }
+
 const { photos } = Astro.props;
-
-// Every poem was photographed twice, usually on the same walk seconds apart:
-// once from the trail (the placard in its place) and once close enough to
-// read. The manifest keeps them adjacent, so pair them up as (far, near)
-// diptychs.
-const pairs: [PhotoEntry, PhotoEntry][] = [];
-for (let i = 0; i + 1 < photos.length; i += 2) pairs.push([photos[i], photos[i + 1]]);
-const leftover = photos.length % 2 === 1 ? photos[photos.length - 1] : null;
-
-const halfAttrs = (p: PhotoEntry, label: string) => ({
+function photo(stamp: string) {
+  const entry = photos.find(p => p.key.includes(`/${stamp}_`));
+  if (!entry) throw new Error(`Missing poem photograph ${stamp}`);
+  return entry;
+}
+const pages = poems.map(({ trail, placard, lines, ...rest }, i) => ({
+  ...rest, lines, far: photo(trail), near: photo(placard),
+  number: String(i + 1).padStart(2, "0"),
+  title: lines.trim().split("\n")[0],
+}));
+const lightbox = (p: PhotoEntry, label: string) => ({
+  href: imageUrl(p.key, { w: 1800, fit: "contain" }),
   "data-full-mobile": imageUrl(p.key, { w: 1200, fit: "contain" }),
   "data-full": imageUrl(p.key, { w: 1800, fit: "contain" }),
   "data-full-hi": imageUrl(p.key, { w: 2600, fit: "contain" }),
@@ -30,76 +34,216 @@ const halfAttrs = (p: PhotoEntry, label: string) => ({
 });
 ---
 
-{
-  photos.length === 0 ? (
-    <p class="strip__empty" style="padding:0 clamp(1rem,3vw,3rem)">No poems yet.</p>
-  ) : (
+<section id="poetry" aria-labelledby="poetry-title">
+  <div class="poetry-gallery">
+    <h2 class="section-head__title" id="poetry-title">Poetry</h2>
+    <div class="poem-controls">
+      <nav class="poem-index" aria-label="Poems by first line">
+        {pages.map(({ number, title, far, focus }, i) => (
+          <button type="button" data-pick={i} aria-pressed={i === 0 ? "true" : "false"} aria-label={`${number}. ${title}`}>
+            <img alt="" loading="lazy" draggable="false" src={imageUrl(far.key, { w: STRIP_WIDTHS[0] })} style={{ objectPosition: focus }} />
+            <span>{number}</span>
+          </button>
+        ))}
+      </nav>
+      <div class="poem-pager">
+        <button type="button" data-page="-1" aria-label="Previous poem">
+          <svg aria-hidden="true" viewBox="0 0 32 20" width="28" height="18"><path d="M31 10H3M12 1L3 10l9 9" stroke="currentColor" fill="none" stroke-width="1.5"/></svg>
+        </button>
+        <span aria-live="polite" aria-atomic="true"><span data-current>01</span> / {pages.length}</span>
+        <button type="button" data-page="1" aria-label="Next poem">
+          <svg aria-hidden="true" viewBox="0 0 32 20" width="28" height="18"><path d="M1 10H29M20 1l9 9-9 9" stroke="currentColor" fill="none" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+    </div>
+
     <div class="poem-pairs" data-strip-track>
-      {pairs.map(([far, near], n) => (
-        <figure class="poem-pair">
-          <button
-            class="poem poem--far"
-            type="button"
-            data-lightbox
-            {...halfAttrs(far, `Poem ${n + 1} on the trail, open full screen`)}
-          >
+      {pages.map(({ number, title, lines, credit, far, near, focus }, i) => (
+        <figure class="poem-pair" data-poem={i + 1} hidden={i !== 0}>
+          <a class="poem poem--far" data-lightbox data-era={`${number}   ·   ${title}`}
+            {...lightbox(far, `Enlarge trail photograph for “${title}”`)}>
             <img
-              src={imageUrl(far.key, { w: 640, fit: "cover" })}
-              srcset={srcset(far.key, STRIP_WIDTHS, "cover")}
-              sizes="(max-width: 620px) 38vw, 420px"
-              width={far.width ?? undefined}
-              height={far.height ?? undefined}
-              loading="lazy"
-              decoding="async"
-              alt={`Poem ${n + 1} seen from the trail`}
+              src={imageUrl(far.key, { w: 640 })}
+              srcset={srcset(far.key, [...STRIP_WIDTHS, ...FULL_WIDTHS])}
+              sizes="100vw" style={{ objectPosition: focus }}
+              width={far.width ?? undefined} height={far.height ?? undefined}
+              loading="lazy" decoding="async" alt={`“${title}” on the trail`}
             />
-          </button>
-          <button
-            class="poem poem--near"
-            type="button"
-            data-lightbox
-            {...halfAttrs(near, `Poem ${n + 1} up close, open full screen`)}
-          >
-            <img
-              src={imageUrl(near.key, { w: 640, fit: "cover" })}
-              srcset={srcset(near.key, STRIP_WIDTHS, "cover")}
-              sizes="(max-width: 620px) 52vw, 580px"
-              width={near.width ?? undefined}
-              height={near.height ?? undefined}
-              loading="lazy"
-              decoding="async"
-              alt={`Poem ${n + 1} up close`}
-            />
-          </button>
-          <figcaption class="poem-pair__num" aria-hidden="true">
-            {String(n + 1).padStart(2, "0")}
+          </a>
+          <figcaption>
+            <div class="poem-text">
+              <blockquote>{lines}</blockquote>
+              {credit && <cite>{credit}</cite>}
+            </div>
+            <a class="poem poem--near" data-lightbox data-era={`${number}   ·   ${title}`}
+              {...lightbox(near, `Enlarge original of “${title}”`)}>
+              <img
+                src={imageUrl(near.key, { w: 640 })}
+                srcset={srcset(near.key, STRIP_WIDTHS)}
+                sizes="(max-width: 620px) 90vw, 580px"
+                width={near.width ?? undefined} height={near.height ?? undefined}
+                loading="lazy" decoding="async" alt={`Original placard for “${title}”`}
+              />
+            </a>
+            <button type="button" class="poem-flip" data-flip>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M2 6h5l2-3h6l2 3h5v14H2z"/><circle cx="12" cy="12.5" r="4"/>
+              </svg>
+              <span>View original</span>
+            </button>
           </figcaption>
         </figure>
       ))}
-      {leftover && (
-        <figure class="poem-pair poem-pair--single">
-          <button
-            class="poem"
-            type="button"
-            data-lightbox
-            {...halfAttrs(leftover, `Poem ${pairs.length + 1}, open full screen`)}
-          >
-            <img
-              src={imageUrl(leftover.key, { w: 640, fit: "cover" })}
-              srcset={srcset(leftover.key, STRIP_WIDTHS, "cover")}
-              sizes="(max-width: 620px) 90vw, 1000px"
-              width={leftover.width ?? undefined}
-              height={leftover.height ?? undefined}
-              loading="lazy"
-              decoding="async"
-              alt={`Poem ${pairs.length + 1}`}
-            />
-          </button>
-          <figcaption class="poem-pair__num" aria-hidden="true">
-            {String(pairs.length + 1).padStart(2, "0")}
-          </figcaption>
-        </figure>
-      )}
     </div>
-  )
-}
+  </div>
+</section>
+
+<script>
+  import "../islands/poetry";
+</script>
+
+<style>
+  #poetry { padding:5.6rem 0 3.5rem; }
+  .poetry-gallery {
+    --accent:color-mix(in oklab, var(--amber) 68%, var(--ink));
+  --grain:url("data:image/svg+xml,%3Csvg viewBox='0 0 165 165' width='165' height='165' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h165v165H0z' fill='black' opacity='.095' filter='url(%23p)'/%3E%3C/svg%3E");
+  --sprig:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 146 62' fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='2.2' d='M4 54Q48 27 140 20M38 39Q57 16 87 5M69 31Q88 42 118 46'/%3E%3Cpath stroke-width='1.6' d='M24 43l6-11M29 42l7-16M31 42l17 3M34 41l20 1M40 38l19-1M25 46l18 4M18 49l15 5M42 34l3-16M48 29l4-16M52 26l10-19M61 20L74 4M70 13L82 2M46 31l18-6M54 26l20-7M63 19l25-9M74 12l18-7M62 33l15-11M74 30l14-14M82 28l17-15M90 27l20-15M102 25l21-14M118 22l15-8M87 29l17 7M95 27l23 7M103 25l25 5M117 23l18 4M126 21l16 2M73 34l5 14M78 36l9 16M84 39l13 16M93 42l16 12M100 44l17 8M85 38l17 1M98 43l15-3M107 45l16-2M70 32l-13 10M65 34L54 49'/%3E%3C/svg%3E");
+    font:400 1.15rem/1.5 var(--font-body);
+  }
+  h2.section-head__title {
+    display:flex; align-items:center; gap:2rem;
+    margin-inline:min(5vw,84px); padding-bottom:clamp(1rem,1.6vw,1.65rem);
+    font-style:italic; font-size:clamp(2.65rem,5vw,4.15rem);
+  }
+  h2::after { content:""; height:1px; background:var(--came-strong); flex:1; }
+  .poem-controls {
+    display:grid; grid-template-columns:minmax(0,1fr) auto;
+    margin-bottom:clamp(8px,1vw,16px);
+  }
+  .poem-index {
+    display:flex; gap:4px; position:relative; overflow-x:auto;
+    overscroll-behavior-x:contain; scrollbar-width:none; user-select:none; cursor:grab;
+  }
+  .poem-index::-webkit-scrollbar { display:none; }
+  .poem-index:active { cursor:grabbing; }
+  .poem-index button {
+    flex:none; width:clamp(106px,11.7vw,260px); height:clamp(62px,5.3vw,104px);
+    position:relative; padding:0; cursor:inherit; overflow:hidden; background:#0e1b14;
+  }
+  .poem-index img {
+    width:100%; height:100%; object-fit:cover; pointer-events:none;
+    opacity:.56; transition:opacity .25s;
+  }
+  .poem-index span {
+    position:absolute; inset:0; display:grid; place-items:center;
+    font:italic 1.23rem/1 var(--font-body); letter-spacing:.08em;
+    color:#fff4db; text-shadow:0 1px 6px #000,0 1px 2px #13120f;
+  }
+  .poem-index button:is([aria-pressed=true],:hover,:focus-visible) img { opacity:.96; }
+  .poem-index button[aria-pressed=true]::after {
+    content:""; position:absolute; inset:0; border:3px solid #ffdda1; box-shadow:inset 0 0 0 1px #23180340;
+  }
+  .poem-index button:focus-visible, .poem:focus-visible { outline-offset:-4px; }
+  .poem-pager {
+    display:flex; position:relative; align-items:center; gap:clamp(.5rem,1.1vw,1.25rem);
+    padding-inline:clamp(.8rem,2.2vw,2.2rem);
+    background:var(--bg-2); box-shadow:-14px 0 16px -14px #020d08aa;
+  }
+  .poem-pager > span {
+    font:500 .73rem/1.35 var(--font-mono); letter-spacing:.09em;
+    white-space:nowrap; color:var(--accent);
+  }
+  .poem-pager button {
+    width:44px; height:44px; border-radius:50%; border:1px solid var(--came-strong);
+    display:grid; place-items:center; transition:background .2s, border-color .2s;
+  }
+  .poem-pager button:hover { border-color:var(--accent); background:var(--surface-2); }
+
+  /* Only the verse sizes this grid. The landscape covers it and the
+     original fits the text area without moving the controls. */
+  .poem-pair {
+    display:grid; grid-template-columns:minmax(0,1fr); position:relative; isolation:isolate;
+    padding:clamp(1.8rem,3vw,3.6rem) 7%; background:#1d3025;
+  }
+  .poem {
+    position:absolute; inset:0; overflow:hidden; cursor:zoom-in;
+  }
+  .poem img { width:100%; height:100%; transition:filter .32s var(--ease); }
+  .poem:hover img { filter:brightness(1.09); }
+  .poem--far img { object-fit:cover; }
+  .poem--far::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(100deg,#03180b08,transparent 40%,#0a231b4d);
+  }
+  figcaption {
+    justify-self:end; width:min(43vw,570px); max-width:100%; min-width:0;
+    position:relative; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center;
+    padding:clamp(2rem,3.25vw,3.5rem) clamp(1.8rem,3.3vw,3.5rem) 1.35rem;
+    row-gap:clamp(1rem,1.75vw,1.8rem);
+    background:var(--grain),#071f19e0; color:#fff1d9; backdrop-filter:blur(6px);
+    border:1px solid #efdbad85; box-shadow:0 9px 28px #07110d42,0 1px 4px #110f061f;
+  }
+  .poem-text {
+    grid-area:1/1; width:fit-content; max-width:100%; overflow-wrap:anywhere;
+    font-size:clamp(1.13rem,1.6vw,1.58rem); line-height:1.38;
+  }
+  .poem-text::before {
+    content:""; display:block; width:79px; aspect-ratio:146/62; margin-bottom:1.15rem;
+    background:#dbbe80; mask:var(--sprig) center/contain no-repeat;
+  }
+  blockquote { white-space:pre-wrap; }
+  cite { display:block; margin-top:.9em; font-size:.8em; text-align:right; opacity:.83; }
+  [data-poem="4"] .poem-text { font-size:clamp(.97rem,1.47vw,1.3rem); }
+  [data-poem="9"] .poem-text { font-style:italic; }
+  [data-poem="10"] .poem-text { font-size:clamp(1.07rem,1.52vw,1.35rem); line-height:1.34; }
+  .poem--near { grid-area:1/1/2/2; display:none; }
+  .poem--near img { object-fit:contain; }
+  .is-original .poem-text { visibility:hidden; }
+  .is-original .poem--near { display:block; }
+  .poem-flip {
+    display:flex; align-items:center; justify-content:center; gap:.65em;
+    height:44px; font:450 1rem/1.1 var(--font-body); color:#f7d18c;
+    border-top:1px solid #f2daaa75; padding:.18rem 1.1rem 0;
+  }
+  .poem-flip svg { transform:translateY(-.12em); }
+  .poem-flip:hover { color:#fff1d9; border-color:currentColor; background:#8062340c; }
+
+  /* Place the transcript opposite the placard in each trail photograph. */
+  @media (min-width:761px) {
+    [data-poem="2"] figcaption, [data-poem="4"] figcaption, [data-poem="10"] figcaption { justify-self:start; }
+    :is([data-poem="1"], [data-poem="6"], [data-poem="8"]) .poem--far img {
+      max-width:none; width:138%; margin-left:-38%;
+    }
+    [data-poem="5"] .poem--far img { max-width:none; width:150%; margin-left:-50%; }
+  }
+  @media (max-width:760px) {
+    h2.section-head__title { gap:1.1rem; padding-bottom:.8rem; }
+    .poem-index { gap:3px; }
+    .poem-index button { height:clamp(52px,13.4vw,70px); width:clamp(79px,20.5vw,117px); }
+    .poem-index span { font-size:1rem; }
+    .poem-index button[aria-pressed=true]::after { border-width:2px; }
+    .poem-pager { gap:4px; padding-inline:.52rem; }
+    .poem-pager button { width:40px; height:40px; }
+    .poem-pager svg { width:21px; }
+    .poem-pager > span { font-size:.68rem; letter-spacing:.03em; }
+    .poem-pair { padding:clamp(115px,32vw,195px) 5% 1.65rem; }
+    .poem--far::after { background:linear-gradient(0deg,#051f114c,transparent 80%); }
+    figcaption {
+      padding:1.75rem clamp(1.35rem,6vw,2.5rem) .7rem;
+      width:min(90vw,505px); justify-self:center; row-gap:.9rem;
+    }
+    .poem-text { font-size:clamp(1.07rem,4.5vw,1.3rem); line-height:1.33; }
+    .poem-text::before { width:59px; margin-bottom:.8rem; }
+    [data-poem="4"] .poem-text { font-size:clamp(.96rem,3.72vw,1.16rem); }
+    cite { margin-top:.85em; }
+    .poem-flip { font-size:.98rem; }
+  }
+  @media (max-width:560px) {
+    .poem-pager > span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  }
+  @media (max-width:360px) { h2.section-head__title { font-size:2.15rem; } }
+  @media (scripting:none) {
+    .poem-controls, .poem-flip { display:none; }
+    .poem-pair[hidden] { display:grid !important; }
+  }
+</style>

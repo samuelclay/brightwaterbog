@@ -55,16 +55,7 @@ const poetryPhotos = poetry ? (photos[poetry.id] ?? []) : [];
     <PieceRows items={indoorRows} />
   </section>
 
-  {
-    poetry && poetryPhotos.length > 0 && (
-      <section id="poetry">
-        <div class="section-head">
-          <h2 class="section-head__title">Poetry</h2>
-        </div>
-        <PoemGallery photos={poetryPhotos} />
-      </section>
-    )
-  }
+  {poetryPhotos.length > 0 && <PoemGallery photos={poetryPhotos} />}
 
   <section id="visit">
     <div class="section-head">
