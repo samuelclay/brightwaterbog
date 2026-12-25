@@ -46,7 +46,7 @@ const isPlaceholder = data.status === "placeholder";
       {data.artist}
       {data.year && (<><span class="dot">◆</span><a class="work-date" href={"#research-" + entry.id} aria-label={data.title + ", " + data.year + ". See research"}>{data.year}</a></>)}
     </p>
-    <div class="stop__prose"><Content /></div>
+    <div class="stop__prose" hidden={!entry.body?.trim()}><Content /></div>
   </div>
 
   {

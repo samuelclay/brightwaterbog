@@ -18,4 +18,4 @@ modernFolders:
 summary: Four sculptures read as one, a sequence of change across the panels.
 ---
 
-A sketch dated January 8, 1998, shows three ways of building a stepped column around a central shaft. Two of the finished columns were already standing when a loader lowered the largest onto the slab.
+The simplest of the four is a slender column of white glass. Julian kept that column at the heart of each new form as it grew arms and, finally, a spreading crown.

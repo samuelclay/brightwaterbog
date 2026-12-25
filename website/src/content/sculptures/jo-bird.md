@@ -14,4 +14,4 @@ modernFolders: []
 summary: An illuminated wing suspended from a mast beside the pond.
 ---
 
-Named for Jo Ellen, this illuminated wing hung from a 25-foot mast beside Ames Pond. A workshop photograph shows the light sockets strung along its bare ribs.
+Rows of amber glass sweep back like flight feathers. In the dark the mast disappears, leaving a bird banking over Ames Pond.

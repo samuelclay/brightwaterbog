@@ -8,11 +8,13 @@ const samples: Record<string, (string | null)[]> = works;
 const stops = Array.from(document.querySelectorAll<HTMLElement>("[data-stop]")).map(el => {
   const title = el.querySelector(".stop__title")!.firstChild!.textContent!.trim();
   // The selected version lives in the sculpture's Markdown, shared with the main trail.
-  const paragraph = el.querySelector<HTMLParagraphElement>(".stop__prose p")!;
+  const prose = el.querySelector<HTMLElement>(".stop__prose")!;
+  const paragraph = prose.querySelector("p") ?? document.createElement("p");
+  if (!paragraph.parentElement) prose.append(paragraph);
   const text = samples[el.dataset.slug!]?.map(copy => copy ?? paragraph.textContent!.trim());
   if (text?.length !== styles.length) throw Error(`Missing descriptions for ${title}`);
   paragraph.classList.add("trail-copy");
-  return { el, title, text, paragraph };
+  return { el, title, text, prose, paragraph };
 });
 
 const panel = document.createElement("aside");
@@ -52,9 +54,11 @@ function change(index: number, stop: number) {
   const selected = (index + styles.length) % styles.length;
   picker.selectedIndex = selected;
   document.documentElement.dataset.descriptions = String(selected + 1);
-  for (const {text, paragraph, el} of stops) {
+  for (const {text, prose, paragraph, el} of stops) {
     const copy = text[selected];
+    prose.hidden = !copy;
     paragraph.replaceChildren();
+    if (!copy) continue;
     if (selected === 3) {
       const question = document.createElement("em");
       question.textContent = copy.slice(0,copy.indexOf("?") + 1);
@@ -95,7 +99,7 @@ function compare(stop: number) {
     option.setAttribute("aria-pressed", String(i === picker.selectedIndex));
     const label = document.createElement("span");
     label.textContent = `${labels(i)}   ${styles[i]}`;
-    option.append(label, copy.replace(/[\[\]]/g, ""));
+    option.append(label, copy.replace(/[\[\]]/g, "") || "No introductory text");
     option.addEventListener("click", () => {
       dialog.close();
       change(i, stop);

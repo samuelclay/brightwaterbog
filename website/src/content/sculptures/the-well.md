@@ -15,4 +15,4 @@ modernFolders:
 summary: A wellhead near the house. Confirm placement on the path.
 ---
 
-In an old winter print, snow nearly buries the stone around the globe. Tom Morton filmed the well at dusk in 2007, when the two halves of the glass lit up against the stone.
+An S-curve divides the two colors of the glass globe set into the stone. Julian carved the same flowing line in oak for *The Seal and the Eel*.

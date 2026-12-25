@@ -15,5 +15,3 @@ cadFolders:
   - sculpture_04_hoopla_pyramid
 summary: A glass pyramid with a different pattern on each face.
 ---
-
-In June 2024 two faces of the pyramid lay side by side on the workbench, one pieced in triangles, the other in chevrons. By the end of July the two patterns met along a single edge in the clearing.

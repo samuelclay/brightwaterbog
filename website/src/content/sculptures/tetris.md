@@ -15,4 +15,4 @@ modernFolders:
 summary: Interlocking blocks of glass stacked like the falling pieces of the game.
 ---
 
-In a 2007 interview with Tom Morton, the artist recalled setting the diagonal bar at an angle that suggested takeoff. Only later did he see a man in the shape.
+In a 2007 interview with Tom Morton, Julian recalled setting the diagonal bar at an angle that suggested takeoff. Only later did he see a man in the shape.

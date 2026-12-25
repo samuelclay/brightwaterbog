@@ -16,4 +16,4 @@ modernFolders:
 summary: 'The fourth torch, by the shed.'
 ---
 
-On two successive days in January 1999, the artist drew and redrew the crest of a windblown flame. One of the drawings appears again in a workshop photograph, propped behind the unfinished frame.
+Julian sketched this flame in January 1999, blue at the base and yellow at the heart. Even in still air, the long red crest looks caught in a gust.

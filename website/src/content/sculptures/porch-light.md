@@ -15,4 +15,4 @@ modernFolders:
 summary: Glass worked into the porch of the house itself.
 ---
 
-Beside a handwritten dedication in the sketchbook is a drawing of a tall box with a circle at one end. It may be an early design for the lantern with the red glass dot beside the porch.
+“I needed lights, so I made these lights,” Julian said of furnishing his house. On the lantern beside the porch, the little red circles sit at different heights on adjoining panes.

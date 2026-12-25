@@ -15,4 +15,4 @@ modernFolders:
 summary: First of the five torches that line the heart of the trail.
 ---
 
-This angular flame may have been standing when *Four Stages of Evolution* went up. In a photograph of the largest column being lowered into place, a cluster of orange points rises just above the loader.
+Julian built this flame out of broad, flat panes of red glass. In the other four torches, he used smaller pieces so the glass could follow a curve.

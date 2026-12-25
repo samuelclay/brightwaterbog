@@ -228,7 +228,7 @@ export const findings: Finding[] = [
       ["20260708_180805_flatbed_001.jpg", "Snow"],
       ["20210320_165808_2147BE57-A468-42F4-864B-C59F03688183.jpeg", "The globe"],
     ],
-    links: [morton(2040, "Two colors")],
+    links: [morton(2040, "Two colors"), { href: "#research-wood-seal-and-eel", label: "The S-curve in oak" }],
   },
   {
     slug: "tulip-torch",
@@ -295,7 +295,7 @@ export const findings: Finding[] = [
       ["20260708_150943_flatbed_001.jpg", "The approach"],
       ["20230616_202956_IMG_4274.jpg", "Porch Light"],
     ],
-    links: [],
+    links: [{ href: "https://gazettenet.com/2017/02/15/the-gift-of-julian-janowitz-7296781/", label: "Julian on furnishing the house · Hunter Styles, 2017" }],
   },
   {
     slug: "welcome-sconce",

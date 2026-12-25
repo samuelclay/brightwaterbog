@@ -14,4 +14,4 @@ modernFolders:
 summary: Out at the dam. The path doubles back to reach it.
 ---
 
-The dams of an old sawmill created Ames Pond. A photograph from September 2020 shows the pointed lantern on its stone above the water.
+The dams of an old sawmill created Ames Pond. From the far shore at dusk, the red tip of Julian’s lantern appears twice, once on the bank and once in the water.

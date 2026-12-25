@@ -15,4 +15,4 @@ modernFolders:
 summary: The first stop on the trail, a ring of colored glass that frames the sky.
 ---
 
-The ring by the pond was made as a companion to the red square in the clearing, thirteen years its senior. In the circle the artist saw the moon, and in the web across its opening, a woman spinning.
+The ring by the pond was made as a companion to the red square in the clearing, thirteen years its senior. In the circle Julian saw the moon, and in the web across its opening, a woman spinning.
